@@ -1207,9 +1207,82 @@ html, body {
 .pass-pick-yt:hover { text-decoration: underline; }
 
 .pass-footer-note {
-  margin-top: 16px;
+  margin-top: 12px;
   font-size: 0.82rem;
   color: #cbd5e1;
+}
+
+.save-status-pill {
+  margin-top: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 13px;
+  border-radius: var(--radius-pill);
+  font-size: 0.82rem;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.14);
+  color: #e0f2fe;
+}
+
+.save-status-pill.saved {
+  background: rgba(16, 185, 129, 0.24);
+  color: #a7f3d0;
+  border: 1px solid rgba(52, 211, 153, 0.45);
+}
+
+.save-status-pill.error {
+  background: rgba(251, 191, 36, 0.22);
+  color: #fde68a;
+  border: 1px solid rgba(251, 191, 36, 0.45);
+}
+
+.host-auth-box {
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  max-width: 440px;
+  margin: 8px auto;
+}
+
+.host-auth-box h4 { margin: 0 0 6px; }
+.host-auth-box p { margin: 0 0 14px; font-size: 0.86rem; color: var(--text-secondary); }
+
+.host-auth-row {
+  display: flex;
+  gap: 8px;
+}
+
+.host-auth-row .text-input {
+  padding: 10px 13px;
+  font-size: 0.9rem;
+}
+
+.host-empty {
+  padding: 28px 16px;
+  text-align: center;
+  color: var(--text-secondary);
+  background: var(--surface-muted);
+  border: 1px dashed var(--border-strong);
+  border-radius: 14px;
+  font-size: 0.9rem;
+}
+
+.btn-del-row {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-size: 0.92rem;
+  padding: 4px 6px;
+  border-radius: 6px;
+  opacity: 0.65;
+  transition: opacity 0.15s, background 0.15s;
+}
+
+.btn-del-row:hover {
+  opacity: 1;
+  background: #fee2e2;
 }
 
 .share-actions {

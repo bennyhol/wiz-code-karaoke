@@ -14,7 +14,7 @@
     {
       id: 'mic_readiness',
       tag: '01 // MIC READINESS',
-      title: "It's karaoke night right after a smooth Friday deploy. Someone hands you the mic — your move?",
+      title: "It's karaoke night after shipping a big release (on a Tuesday — obviously never Friday). Someone hands you the mic — your move?",
       hint: 'Pick the response that feels spiritually accurate.',
       options: [
         {
@@ -270,7 +270,7 @@
     },
     rock_deployer: {
       emoji: '🎸',
-      name: 'The Friday-Deploy Rockstar',
+      name: 'The Zero-Rollback Rockstar',
       desc: 'Big guitars, bigger energy, zero rollbacks. Air-guitar solos are a core feature, not a bug.',
     },
     smooth_operator: {
@@ -290,8 +290,234 @@
     pageOffset: 0,
     selectedIds: [], // up to 3 song IDs
     persona: null,
+    submissionId: null,
+    apiBase: null, // resolved asynchronously via api-config.json
+    hostKey: (typeof localStorage !== 'undefined' && localStorage.getItem('wiz_karaoke_host_key')) || '',
+    liveSubmissions: [],
+    liveRows: [],
     compiledRows: [],
   };
+
+  // ---------------- BACKEND API DISCOVERY & CALLS ----------------
+  let apiConfigPromise = null;
+  function resolveApiBase() {
+    if (state.apiBase !== null) return Promise.resolve(state.apiBase);
+    if (window.location.protocol === 'file:') {
+      state.apiBase = '';
+      return Promise.resolve('');
+    }
+    if (!apiConfigPromise) {
+      apiConfigPromise = fetch('./api-config.json?t=' + Date.now(), { cache: 'no-store' })
+        .then((r) => (r.ok ? r.json() : { apiBase: '' }))
+        .then((cfg) => {
+          state.apiBase = typeof cfg.apiBase === 'string' ? cfg.apiBase.replace(/\/$/, '') : '';
+          return state.apiBase;
+        })
+        .catch(() => {
+          state.apiBase = '';
+          return '';
+        });
+    }
+    return apiConfigPromise;
+  }
+
+  async function saveSubmissionToBackend() {
+    const pill = $('save-status-pill');
+    if (window.location.protocol === 'file:') {
+      pill.className = 'save-status-pill';
+      pill.textContent = '📋 Offline file mode — use Copy or WhatsApp below to send your picks.';
+      return;
+    }
+
+    pill.className = 'save-status-pill';
+    pill.textContent = '⏳ Saving your picks to the Wiz Code playlist…';
+
+    try {
+      const apiBase = await resolveApiBase();
+      const url = `${apiBase}/api/submissions`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: state.submissionId || undefined,
+          name: state.playerName,
+          persona: state.persona ? state.persona.name : '',
+          language: state.language,
+          song_ids: state.selectedIds,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || `HTTP ${res.status}`);
+      }
+      state.submissionId = data.id;
+      pill.className = 'save-status-pill saved';
+      pill.textContent = '✅ Saved automatically to the Wiz Code Karaoke Playlist!';
+    } catch (err) {
+      pill.className = 'save-status-pill error';
+      pill.textContent = '⚠️ Auto-save unavailable right now — tap Copy or WhatsApp below to send your picks!';
+      console.warn('Auto-save failed:', err);
+    }
+  }
+
+  async function loadLiveSubmissions() {
+    const authBox = $('host-auth-box');
+    const content = $('host-live-content');
+    const emptyBox = $('live-empty');
+    const tableWrap = $('live-table-wrap');
+
+    if (window.location.protocol === 'file:') {
+      authBox.classList.add('hidden');
+      content.classList.remove('hidden');
+      emptyBox.classList.remove('hidden');
+      emptyBox.textContent = 'Live Saved Replies requires the hosted link. Use the "Paste Slack/WhatsApp" tab when offline!';
+      tableWrap.classList.add('hidden');
+      return;
+    }
+
+    try {
+      const apiBase = await resolveApiBase();
+      const headers = {};
+      if (state.hostKey) headers['X-Host-Key'] = state.hostKey;
+
+      const res = await fetch(`${apiBase}/api/submissions`, { headers, cache: 'no-store' });
+      if (res.status === 401) {
+        authBox.classList.remove('hidden');
+        content.classList.add('hidden');
+        if (state.hostKey) {
+          $('host-auth-error').textContent = 'Incorrect host passcode — please try again.';
+        }
+        return;
+      }
+      const data = await res.json();
+      if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+
+      authBox.classList.add('hidden');
+      content.classList.remove('hidden');
+      $('host-auth-error').textContent = '';
+      if (state.hostKey) $('btn-host-logout').classList.remove('hidden');
+
+      state.liveSubmissions = data.submissions || [];
+      renderLiveSubmissions();
+    } catch (err) {
+      authBox.classList.add('hidden');
+      content.classList.remove('hidden');
+      emptyBox.classList.remove('hidden');
+      emptyBox.textContent = 'Could not reach the saved replies backend right now. Tap Refresh or check the server.';
+      tableWrap.classList.add('hidden');
+      console.warn('Load live submissions failed:', err);
+    }
+  }
+
+  async function deleteSubmission(subId, singerName) {
+    if (!confirm(`Remove ${singerName}'s saved picks from the playlist?`)) return;
+    try {
+      const apiBase = await resolveApiBase();
+      const headers = {};
+      if (state.hostKey) headers['X-Host-Key'] = state.hostKey;
+      const res = await fetch(`${apiBase}/api/submissions/${encodeURIComponent(subId)}`, {
+        method: 'DELETE',
+        headers,
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      showToast(`Removed ${singerName}'s picks`);
+      await loadLiveSubmissions();
+    } catch (err) {
+      showToast('Failed to delete entry');
+      console.warn(err);
+    }
+  }
+
+  function renderLiveSubmissions() {
+    const rows = [];
+    state.liveSubmissions.forEach((sub) => {
+      (sub.song_ids || []).forEach((sid, idx) => {
+        const song = SONGS_BY_ID.get(sid);
+        if (song) {
+          rows.push({
+            subId: sub.id,
+            singer: sub.name,
+            persona: sub.persona,
+            updatedAt: sub.updated_at,
+            isFirstForSinger: idx === 0,
+            song,
+          });
+        }
+      });
+    });
+    state.liveRows = rows;
+
+    const emptyBox = $('live-empty');
+    const tableWrap = $('live-table-wrap');
+    const dupeBox = $('live-dupes');
+
+    $('btn-live-export-csv').disabled = rows.length === 0;
+    $('btn-live-copy-lineup').disabled = rows.length === 0;
+
+    if (rows.length === 0) {
+      $('live-stats').innerHTML = '<span class="stat-pill">👥 0 Singers</span><span class="stat-pill">🎵 0 Picks</span>';
+      dupeBox.classList.add('hidden');
+      emptyBox.classList.remove('hidden');
+      tableWrap.classList.add('hidden');
+      return;
+    }
+
+    emptyBox.classList.add('hidden');
+    tableWrap.classList.remove('hidden');
+
+    const singersCount = state.liveSubmissions.length;
+    const enCount = rows.filter((r) => r.song.language === 'en').length;
+    const heCount = rows.filter((r) => r.song.language === 'he').length;
+
+    $('live-stats').innerHTML = `
+      <span class="stat-pill">👥 ${singersCount} Singer${singersCount === 1 ? '' : 's'}</span>
+      <span class="stat-pill">🎵 ${rows.length} Saved Picks</span>
+      <span class="stat-pill">🇬🇧 ${enCount} EN / 🇮🇱 ${heCount} HE</span>
+    `;
+
+    const songCounts = new Map();
+    rows.forEach((r) => songCounts.set(r.song.id, (songCounts.get(r.song.id) || 0) + 1));
+    const dupes = [...songCounts.entries()].filter(([, c]) => c > 1);
+    if (dupes.length > 0) {
+      dupeBox.classList.remove('hidden');
+      const items = dupes.map(([id, c]) => {
+        const s = SONGS_BY_ID.get(id);
+        const who = rows.filter((r) => r.song.id === id).map((r) => r.singer).join(' & ');
+        return `<strong>${escapeHtml(s.title)}</strong> (${c}× — ${escapeHtml(who)})`;
+      });
+      dupeBox.innerHTML = `👯 <strong>Duplicate Picks (Duet Opportunity!):</strong> ${items.join(' • ')}`;
+    } else {
+      dupeBox.classList.add('hidden');
+    }
+
+    const tbody = $('live-table-body');
+    tbody.innerHTML = '';
+    rows.forEach((r, idx) => {
+      const isDupe = (songCounts.get(r.song.id) || 0) > 1;
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${idx + 1}</td>
+        <td>
+          <strong>${escapeHtml(r.singer)}</strong>
+          ${r.persona ? `<div style="font-size:0.72rem;color:#64748b">${escapeHtml(r.persona)}</div>` : ''}
+        </td>
+        <td ${r.song.language === 'he' ? 'dir="rtl"' : ''}>
+          ${escapeHtml(r.song.title)}${isDupe ? '<span class="dupe-badge" dir="ltr">DUET?</span>' : ''}
+        </td>
+        <td ${r.song.language === 'he' ? 'dir="rtl"' : ''}>${escapeHtml(r.song.artist)}</td>
+        <td>${r.song.language === 'he' ? '🇮🇱 HE' : '🇬🇧 EN'}</td>
+        <td>${escapeHtml(r.song.genre)}</td>
+        <td>${formatDiffLabel(r.song.vocal_difficulty)} • ${r.song.format}</td>
+        <td><a href="${escapeHtml(r.song.youtube_karaoke_url)}" target="_blank" rel="noopener" class="yt-link">▶ YouTube</a></td>
+        <td>${r.isFirstForSinger ? `<button type="button" class="btn-del-row" title="Delete ${escapeHtml(r.singer)}'s picks">🗑️</button>` : ''}</td>
+      `;
+      const delBtn = tr.querySelector('.btn-del-row');
+      if (delBtn) {
+        delBtn.addEventListener('click', () => deleteSubmission(r.subId, r.singer));
+      }
+      tbody.appendChild(tr);
+    });
+  }
 
   // ---------------- DOM REFERENCES ----------------
   const $ = (id) => document.getElementById(id);
@@ -1044,11 +1270,12 @@
     URL.revokeObjectURL(url);
   }
 
-  function exportPlaylistCsv() {
-    if (!state.compiledRows.length) return;
+  function exportPlaylistCsv(rowsToExport) {
+    const rows = rowsToExport || state.compiledRows;
+    if (!rows.length) return;
     const header = ['Order', 'Singer', 'Song Title', 'Artist', 'Transliteration', 'Language', 'Year', 'Genre', 'Difficulty', 'Format', 'YouTube Karaoke URL'];
     const lines = [header.map(csvCell).join(',')];
-    state.compiledRows.forEach((r, idx) => {
+    rows.forEach((r, idx) => {
       const s = r.song;
       lines.push([
         idx + 1, r.singer, s.title, s.artist, s.transliteration,
@@ -1058,6 +1285,26 @@
     // Add UTF-8 BOM for clean Hebrew rendering in Excel
     downloadFile('wiz-code-karaoke-playlist.csv', '\uFEFF' + lines.join('\r\n'), 'text/csv;charset=utf-8');
     showToast('Playlist CSV downloaded!');
+  }
+
+  async function copyLineupText(rows) {
+    if (!rows.length) return;
+    const text = [
+      '🎤 Wiz Code Karaoke Night — Master Lineup',
+      '',
+      ...rows.map((r, i) => `${i + 1}. ${r.singer}: ${r.song.title} — ${r.song.artist} (${r.song.youtube_karaoke_url})`),
+    ].join('\n');
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+    }
+    showToast('Master lineup copied to clipboard!');
   }
 
   function exportFullCatalogCsv() {
@@ -1154,6 +1401,7 @@
       renderDoneScreen();
       showScreen('done');
       launchConfetti();
+      saveSubmissionToBackend();
     });
 
     // Copy for Slack / Teams
@@ -1186,14 +1434,41 @@
       state.playerName = '';
       state.answers = {};
       state.selectedIds = [];
+      state.submissionId = null;
       $('player-name').value = '';
       showScreen('welcome');
     });
 
     // Host modal
-    $('btn-open-host').addEventListener('click', () => {
+    const openHostModal = () => {
       $('modal-host').classList.remove('hidden');
+      loadLiveSubmissions();
+    };
+    $('btn-open-host').addEventListener('click', openHostModal);
+
+    $('host-auth-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const key = $('host-key-input').value.trim();
+      if (!key) return;
+      state.hostKey = key;
+      try { localStorage.setItem('wiz_karaoke_host_key', key); } catch {}
+      loadLiveSubmissions();
     });
+
+    $('btn-host-logout').addEventListener('click', () => {
+      state.hostKey = '';
+      try { localStorage.removeItem('wiz_karaoke_host_key'); } catch {}
+      $('host-key-input').value = '';
+      $('btn-host-logout').classList.add('hidden');
+      loadLiveSubmissions();
+    });
+
+    $('btn-live-refresh').addEventListener('click', () => {
+      loadLiveSubmissions();
+      showToast('Refreshed saved replies');
+    });
+    $('btn-live-export-csv').addEventListener('click', () => exportPlaylistCsv(state.liveRows));
+    $('btn-live-copy-lineup').addEventListener('click', () => copyLineupText(state.liveRows));
 
     document.querySelectorAll('.host-tab').forEach((tab) => {
       tab.addEventListener('click', () => {
@@ -1242,26 +1517,8 @@
       state.compiledRows = [];
     });
 
-    $('btn-export-playlist-csv').addEventListener('click', exportPlaylistCsv);
-    $('btn-copy-lineup').addEventListener('click', async () => {
-      if (!state.compiledRows.length) return;
-      const text = [
-        '🎤 Wiz Code Karaoke Night — Master Lineup',
-        '',
-        ...state.compiledRows.map((r, i) => `${i + 1}. ${r.singer}: ${r.song.title} — ${r.song.artist} (${r.song.youtube_karaoke_url})`),
-      ].join('\n');
-      try {
-        await navigator.clipboard.writeText(text);
-      } catch {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        ta.remove();
-      }
-      showToast('Master lineup copied to clipboard!');
-    });
+    $('btn-export-playlist-csv').addEventListener('click', () => exportPlaylistCsv(state.compiledRows));
+    $('btn-copy-lineup').addEventListener('click', () => copyLineupText(state.compiledRows));
 
     $('btn-export-catalog-csv').addEventListener('click', exportFullCatalogCsv);
     $('btn-export-catalog-json').addEventListener('click', () => {
@@ -1288,8 +1545,10 @@
 
     // Optional URL trigger: ?host=1 opens Host Playlist Builder automatically
     if (new URLSearchParams(window.location.search).get('host') === '1') {
-      $('modal-host').classList.remove('hidden');
+      openHostModal();
     }
+    // Pre-fetch api-config.json in background so Save is instant
+    resolveApiBase();
   }
 
   document.addEventListener('DOMContentLoaded', init);

@@ -9,7 +9,7 @@ EN_SONGS = [
     ("Bohemian Rhapsody", "Queen", 1975, "Rock", "Operatic Rock", 72, 5, 2, 5, 5, 5, 4, "hard", "power_belt", "group",
      ["epic", "iconic", "nostalgic"], "Six minutes of pure theatrical chaos—zero regrets, maximum team bonding."),
     ("Don't Stop Me Now", "Queen", 1978, "Rock", "Glam Rock", 156, 5, 5, 5, 4, 5, 3, "hard", "anthem", "solo",
-     ["hype", "feelgood", "iconic"], "High-velocity energy—the musical equivalent of shipping to prod on Friday with zero bugs."),
+     ["hype", "feelgood", "iconic"], "High-velocity energy—the musical equivalent of a green CI pipeline and zero merge conflicts."),
     ("We Will Rock You", "Queen", 1977, "Rock", "Arena Rock", 81, 5, 3, 5, 3, 5, 3, "easy", "anthem", "group",
      ["hype", "iconic", "rebellious"], "Stomp, stomp, clap—literally impossible to mess up and the whole room becomes your percussion."),
     ("Somebody to Love", "Queen", 1976, "Rock", "Gospel Rock", 72, 4, 2, 4, 5, 5, 2, "hard", "power_belt", "solo",

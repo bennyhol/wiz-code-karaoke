@@ -211,8 +211,12 @@
           <div class="pass-picks-label">LOCKED-IN SONG PICKS</div>
           <ul class="pass-picks-list" id="done-picks-list"></ul>
 
+          <div class="save-status-pill" id="save-status-pill">
+            ⏳ Saving your picks to the Wiz Code playlist…
+          </div>
+
           <div class="pass-footer-note">
-            Send your picks below so we can add them to the master karaoke playlist!
+            Your picks are sent automatically — feel free to flex them in Slack or WhatsApp too!
           </div>
         </div>
 
@@ -310,24 +314,72 @@
     </div>
   </div>
 
-  <!-- MODAL 2: HOST PLAYLIST BUILDER (ZERO BACKEND) -->
+  <!-- MODAL 2: HOST PLAYLIST BUILDER (LIVE SAVED REPLIES + PASTE FALLBACK) -->
   <div class="modal-backdrop hidden" id="modal-host" role="dialog" aria-modal="true" aria-labelledby="host-title">
     <div class="modal-panel modal-xl">
       <div class="modal-header">
         <div>
-          <h3 id="host-title" class="modal-title">🎛️ Host Playlist Builder (Zero Backend)</h3>
-          <p class="modal-sub">Paste your teammates' Slack/WhatsApp replies below to compile the master lineup &amp; export CSV.</p>
+          <h3 id="host-title" class="modal-title">🎛️ Host Playlist Builder</h3>
+          <p class="modal-sub">View everyone's saved karaoke picks live, spot duet opportunities, and export your playlist CSV.</p>
         </div>
         <button type="button" class="modal-close" data-close="modal-host" aria-label="Close">✕</button>
       </div>
 
       <div class="host-tabs">
-        <button type="button" class="host-tab active" data-tab="compile">📋 Compile Team Picks</button>
+        <button type="button" class="host-tab active" data-tab="live">📥 Saved Replies (Live)</button>
+        <button type="button" class="host-tab" data-tab="compile">📋 Paste Slack/WhatsApp</button>
         <button type="button" class="host-tab" data-tab="catalog">📚 Export Full Catalog</button>
       </div>
 
-      <!-- TAB 1: COMPILE -->
-      <div class="host-pane active" id="host-pane-compile">
+      <!-- TAB 1: LIVE SAVED REPLIES -->
+      <div class="host-pane active" id="host-pane-live">
+        <!-- Auth Prompt (shown only on public URL until unlocked) -->
+        <div class="host-auth-box hidden" id="host-auth-box">
+          <h4>🔐 Enter Host Passcode</h4>
+          <p>Enter your Wiz Code Karaoke host passcode to view and manage saved teammate replies.</p>
+          <form id="host-auth-form" class="host-auth-row">
+            <input type="password" id="host-key-input" class="text-input" placeholder="Host passcode..." autocomplete="off" />
+            <button type="submit" class="btn btn-primary btn-sm">Unlock</button>
+          </form>
+          <div class="field-error" id="host-auth-error"></div>
+        </div>
+
+        <!-- Live Content -->
+        <div id="host-live-content">
+          <div class="host-export-bar">
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-live-refresh">🔄 Refresh</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-live-export-csv" disabled>⬇️ Download Playlist CSV</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-live-copy-lineup" disabled>📋 Copy Text Lineup</button>
+            <button type="button" class="btn btn-ghost-sm hidden" id="btn-host-logout">Lock</button>
+          </div>
+          <div class="host-stats" id="live-stats"></div>
+          <div class="host-dupes hidden" id="live-dupes"></div>
+          <div id="live-empty" class="host-empty hidden">
+            No saved replies yet! Once teammates complete the quiz and tap <strong>Lock In Picks</strong>, their songs will appear right here automatically.
+          </div>
+          <div class="host-table-wrap hidden" id="live-table-wrap">
+            <table class="host-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Singer</th>
+                  <th>Song</th>
+                  <th>Artist</th>
+                  <th>Lang</th>
+                  <th>Genre</th>
+                  <th>Details</th>
+                  <th>Karaoke</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="live-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: PASTE COMPILE -->
+      <div class="host-pane" id="host-pane-compile">
         <div class="host-input-wrap">
           <label for="host-paste-box" class="field-label">Paste Slack / WhatsApp replies (as many teammates as you want):</label>
           <textarea
