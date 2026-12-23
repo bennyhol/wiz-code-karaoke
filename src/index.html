@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wiz Code Karaoke Night — Vibe Scanner & Song Finder</title>
+  <meta name="description" content="Take the 60-second Wiz Code music quiz and get personalized English & Hebrew karaoke song picks." />
+  <!-- INLINE_CSS_PLACEHOLDER -->
+</head>
+<body>
+  <!-- Ambient Wiz background stage -->
+  <div class="bg-stage" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="grid-overlay"></div>
+    <div class="sparkles" id="sparkles"></div>
+  </div>
+
+  <!-- Confetti canvas -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Main App Shell -->
+  <div class="app-shell">
+    <!-- Top Brand Header -->
+    <header class="brand-header">
+      <div class="brand-lockup">
+        <div class="brand-badge" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M16 2L18.9 11.1L28 14L18.9 16.9L16 26L13.1 16.9L4 14L13.1 11.1L16 2Z" fill="url(#wizSpark)"/>
+            <circle cx="25" cy="7" r="2.2" fill="#38BDF8"/>
+            <circle cx="7" cy="24" r="1.6" fill="#FACC15"/>
+            <defs>
+              <linearGradient id="wizSpark" x1="4" y1="2" x2="28" y2="26" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#FFFFFF"/>
+                <stop offset="0.55" stop-color="#BAE6FD"/>
+                <stop offset="1" stop-color="#38BDF8"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">Wiz Code <span class="brand-slash">//</span> Karaoke Night</span>
+          <span class="brand-sub">Shift-Left Your Vocal Chords</span>
+        </div>
+      </div>
+      <div class="eq-badge" aria-hidden="true" title="Live Karaoke Vibe">
+        <span class="eq-bar"></span>
+        <span class="eq-bar"></span>
+        <span class="eq-bar"></span>
+        <span class="eq-bar"></span>
+      </div>
+    </header>
+
+    <!-- Main Dynamic Card Container -->
+    <main class="main-card" id="main-card">
+      <!-- SCREEN 1: WELCOME -->
+      <section class="screen active" id="screen-welcome" aria-labelledby="welcome-heading">
+        <div class="hero-pill">
+          <span class="spark-dot"></span>
+          <span><strong id="catalog-count-pill">287</strong> English &amp; Hebrew Hits • 60 Seconds</span>
+        </div>
+
+        <h1 id="welcome-heading" class="hero-title">
+          Find Your Ultimate <span class="text-gradient">Karaoke Song</span>
+        </h1>
+        <p class="hero-subtitle">
+          Answer 6 quick, slightly ridiculous questions about your music vibe. Our Wiz Code Vibe Scanner will match you with songs you'll actually crush on stage.
+        </p>
+
+        <form id="welcome-form" class="welcome-form" novalidate>
+          <div class="field-group">
+            <label for="player-name" class="field-label">Your Name</label>
+            <input
+              type="text"
+              id="player-name"
+              class="text-input"
+              placeholder="e.g. Maya, Dan, Alex..."
+              maxlength="40"
+              autocomplete="given-name"
+              required
+            />
+            <span class="field-error" id="name-error" role="alert"></span>
+          </div>
+
+          <div class="field-group">
+            <span class="field-label">Song Language Preference</span>
+            <div class="lang-toggle" role="radiogroup" aria-label="Song language preference">
+              <button type="button" class="lang-option active" data-lang="both" aria-pressed="true">
+                <span class="lang-flag">🇬🇧 🇮🇱</span>
+                <span class="lang-name">Both</span>
+                <span class="lang-meta">Best mix</span>
+              </button>
+              <button type="button" class="lang-option" data-lang="en" aria-pressed="false">
+                <span class="lang-flag">🇬🇧</span>
+                <span class="lang-name">English</span>
+                <span class="lang-meta">Global hits</span>
+              </button>
+              <button type="button" class="lang-option" data-lang="he" aria-pressed="false">
+                <span class="lang-flag">🇮🇱</span>
+                <span class="lang-name">עברית</span>
+                <span class="lang-meta">Israeli hits</span>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg btn-block" id="btn-start">
+            <span>Run Vibe Scan</span>
+            <span class="btn-icon">✨</span>
+          </button>
+        </form>
+
+        <div class="welcome-perks">
+          <div class="perk"><span>🎯</span> Smart match scoring</div>
+          <div class="perk"><span>👯</span> Solo, duet &amp; crowd picks</div>
+          <div class="perk"><span>⚡</span> Instant Slack / WhatsApp share</div>
+        </div>
+      </section>
+
+      <!-- SCREEN 2: QUIZ -->
+      <section class="screen" id="screen-quiz" aria-live="polite">
+        <div class="quiz-top">
+          <button type="button" class="btn-ghost-sm" id="btn-back">← Back</button>
+          <div class="quiz-step-label" id="quiz-step-label">Question 1 of 6</div>
+        </div>
+
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill" id="progress-fill" style="width: 16%">
+            <span class="progress-spark"></span>
+          </div>
+        </div>
+
+        <div class="question-stage" id="question-stage">
+          <div class="question-tag" id="question-tag">MIC READINESS</div>
+          <h2 class="question-title" id="question-title"></h2>
+          <p class="question-hint" id="question-hint"></p>
+          <div class="options-grid" id="options-grid"></div>
+        </div>
+      </section>
+
+      <!-- SCREEN 3: WIZ VIBE SCANNER ANIMATION -->
+      <section class="screen" id="screen-scan" aria-live="polite">
+        <div class="scan-box">
+          <div class="scan-ring">
+            <div class="scan-ring-inner"></div>
+            <div class="scan-mic">🎤</div>
+          </div>
+          <h2 class="scan-title">Scanning Your Musical DNA…</h2>
+          <div class="scan-terminal">
+            <div class="terminal-dots"><span></span><span></span><span></span></div>
+            <div class="terminal-body" id="scan-log">
+              <div class="log-line">&gt; Initializing Wiz Code Vibe Scanner v2.6...</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 4: RESULTS & SONG SELECTION -->
+      <section class="screen" id="screen-results">
+        <div class="persona-banner" id="persona-banner">
+          <div class="persona-emoji" id="persona-emoji">🎸</div>
+          <div class="persona-info">
+            <div class="persona-kicker" id="persona-kicker">YOUR WIZ CODE KARAOKE PERSONA</div>
+            <h2 class="persona-name" id="persona-name"></h2>
+            <p class="persona-desc" id="persona-desc"></p>
+          </div>
+        </div>
+
+        <div class="results-header">
+          <div>
+            <h3 class="section-title">Top Song Matches for <span id="results-player-name"></span></h3>
+            <p class="section-sub">Tap <strong>1 to 3 songs</strong> you'd love to sing so we can build the team playlist.</p>
+          </div>
+          <div class="results-actions-inline">
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-more-matches">
+              🔄 Next 6 Matches
+            </button>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-open-browse">
+              🔍 Browse All Songs
+            </button>
+          </div>
+        </div>
+
+        <div class="songs-grid" id="songs-grid"></div>
+
+        <!-- Wildcard picks added from Browse modal -->
+        <div class="wildcard-section hidden" id="wildcard-section">
+          <div class="wildcard-label">✨ Added from Full Catalog</div>
+          <div class="songs-grid" id="wildcard-grid"></div>
+        </div>
+
+        <div class="results-footer-links">
+          <button type="button" class="btn-link" id="btn-retake">↺ Retake Quiz</button>
+        </div>
+      </section>
+
+      <!-- SCREEN 5: LOCKED-IN PASS & SHARE -->
+      <section class="screen" id="screen-done">
+        <div class="pass-card">
+          <div class="pass-ribbon">WIZ CODE KARAOKE PASS</div>
+          <div class="pass-header">
+            <div class="pass-avatar" id="done-emoji">🎤</div>
+            <div>
+              <h2 class="pass-name" id="done-player-name"></h2>
+              <div class="pass-persona" id="done-persona"></div>
+            </div>
+          </div>
+
+          <div class="pass-divider"></div>
+
+          <div class="pass-picks-label">LOCKED-IN SONG PICKS</div>
+          <ul class="pass-picks-list" id="done-picks-list"></ul>
+
+          <div class="pass-footer-note">
+            Send your picks below so we can add them to the master karaoke playlist!
+          </div>
+        </div>
+
+        <div class="share-actions">
+          <button type="button" class="btn btn-primary btn-lg btn-block" id="btn-copy-slack">
+            📋 Copy Picks for Slack / Teams
+          </button>
+          <a href="#" target="_blank" rel="noopener" class="btn btn-whatsapp btn-lg btn-block" id="btn-share-wa">
+            💬 Send Picks on WhatsApp
+          </a>
+        </div>
+
+        <div class="copy-preview-wrap">
+          <div class="copy-preview-label">Preview of what gets sent:</div>
+          <pre class="copy-preview" id="share-preview"></pre>
+        </div>
+
+        <div class="done-secondary-actions">
+          <button type="button" class="btn-link" id="btn-edit-picks">← Change My Songs</button>
+          <button type="button" class="btn-link" id="btn-new-player">✨ Start Over for Another Teammate</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Sticky Selection Dock (shown on Results screen) -->
+    <div class="selection-dock hidden" id="selection-dock" aria-live="polite">
+      <div class="dock-inner">
+        <div class="dock-summary">
+          <span class="dock-count" id="dock-count">0 / 3</span>
+          <span class="dock-text" id="dock-text">Pick 1–3 songs to continue</span>
+        </div>
+        <button type="button" class="btn btn-primary" id="btn-lock-in" disabled>
+          Lock In Picks 🎉
+        </button>
+      </div>
+    </div>
+
+    <!-- Footer with Discreet Host Compiler Trigger -->
+    <footer class="app-footer">
+      <span>Made with ✨ for <strong>Wiz Code</strong> Karaoke Night</span>
+      <span class="footer-sep">•</span>
+      <button type="button" class="footer-host-btn" id="btn-open-host">🎛️ Host Playlist Builder</button>
+    </footer>
+  </div>
+
+  <!-- MODAL 1: BROWSE ALL 287 SONGS -->
+  <div class="modal-backdrop hidden" id="modal-browse" role="dialog" aria-modal="true" aria-labelledby="browse-title">
+    <div class="modal-panel modal-lg">
+      <div class="modal-header">
+        <div>
+          <h3 id="browse-title" class="modal-title">Full Song Catalog (<span id="browse-total">287</span>)</h3>
+          <p class="modal-sub">Search in English or עברית — tap any song to add to your picks (max 3).</p>
+        </div>
+        <button type="button" class="modal-close" data-close="modal-browse" aria-label="Close">✕</button>
+      </div>
+
+      <div class="browse-controls">
+        <input
+          type="search"
+          id="browse-search"
+          class="text-input search-input"
+          placeholder="Search song, artist, genre (e.g. Queen, משינה, Omer Adam, disco)..."
+        />
+        <div class="browse-filters">
+          <select id="filter-lang" class="select-input" aria-label="Filter by language">
+            <option value="all">All Languages</option>
+            <option value="en">🇬🇧 English</option>
+            <option value="he">🇮🇱 עברית (Hebrew)</option>
+          </select>
+          <select id="filter-genre" class="select-input" aria-label="Filter by genre">
+            <option value="all">All Genres</option>
+          </select>
+          <select id="filter-diff" class="select-input" aria-label="Filter by difficulty">
+            <option value="all">All Difficulties</option>
+            <option value="easy">Easy Sing-Along</option>
+            <option value="medium">Medium</option>
+            <option value="hard">Power / Hard</option>
+          </select>
+          <select id="filter-format" class="select-input" aria-label="Filter by format">
+            <option value="all">Solo / Duet / Group</option>
+            <option value="solo">Solo</option>
+            <option value="duet">Duet</option>
+            <option value="group">Group Anthem</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="browse-count-bar" id="browse-count-bar"></div>
+      <div class="browse-list" id="browse-list"></div>
+
+      <div class="modal-footer">
+        <span class="modal-selected-info" id="browse-selected-info">0 / 3 songs selected</span>
+        <button type="button" class="btn btn-primary btn-sm" data-close="modal-browse">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: HOST PLAYLIST BUILDER (ZERO BACKEND) -->
+  <div class="modal-backdrop hidden" id="modal-host" role="dialog" aria-modal="true" aria-labelledby="host-title">
+    <div class="modal-panel modal-xl">
+      <div class="modal-header">
+        <div>
+          <h3 id="host-title" class="modal-title">🎛️ Host Playlist Builder (Zero Backend)</h3>
+          <p class="modal-sub">Paste your teammates' Slack/WhatsApp replies below to compile the master lineup &amp; export CSV.</p>
+        </div>
+        <button type="button" class="modal-close" data-close="modal-host" aria-label="Close">✕</button>
+      </div>
+
+      <div class="host-tabs">
+        <button type="button" class="host-tab active" data-tab="compile">📋 Compile Team Picks</button>
+        <button type="button" class="host-tab" data-tab="catalog">📚 Export Full Catalog</button>
+      </div>
+
+      <!-- TAB 1: COMPILE -->
+      <div class="host-pane active" id="host-pane-compile">
+        <div class="host-input-wrap">
+          <label for="host-paste-box" class="field-label">Paste Slack / WhatsApp replies (as many teammates as you want):</label>
+          <textarea
+            id="host-paste-box"
+            class="textarea-input"
+            rows="6"
+            placeholder="Paste everyone's copied messages right here — even mixed with normal Slack timestamps or chat text! We'll auto-detect every teammate's name and picks."
+          ></textarea>
+          <div class="host-btn-row">
+            <button type="button" class="btn btn-primary btn-sm" id="btn-parse-picks">⚡ Compile Playlist</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-load-sample">✨ Load Demo Example</button>
+            <button type="button" class="btn btn-ghost-sm" id="btn-clear-host">Clear</button>
+          </div>
+        </div>
+
+        <div class="host-results hidden" id="host-results">
+          <div class="host-stats" id="host-stats"></div>
+          <div class="host-dupes hidden" id="host-dupes"></div>
+          <div class="host-export-bar">
+            <button type="button" class="btn btn-primary btn-sm" id="btn-export-playlist-csv">⬇️ Download Playlist CSV</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-copy-lineup">📋 Copy Text Lineup</button>
+          </div>
+          <div class="host-table-wrap">
+            <table class="host-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Singer</th>
+                  <th>Song</th>
+                  <th>Artist</th>
+                  <th>Lang</th>
+                  <th>Genre</th>
+                  <th>Details</th>
+                  <th>Karaoke</th>
+                </tr>
+              </thead>
+              <tbody id="host-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: FULL CATALOG EXPORT -->
+      <div class="host-pane" id="host-pane-catalog">
+        <div class="catalog-export-box">
+          <h4>Full Song Database Export</h4>
+          <p>Download all <strong id="host-catalog-total">287</strong> English &amp; Hebrew songs with complete metadata (title, artist, transliteration, year, decade, genre, subgenre, BPM, energy, danceability, sing-along, drama, nostalgia, humor, difficulty, format, moods, pitch, and YouTube karaoke link).</p>
+          <div class="host-btn-row">
+            <button type="button" class="btn btn-primary btn-sm" id="btn-export-catalog-csv">⬇️ Download All Songs (CSV)</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-export-catalog-json">⬇️ Download All Songs (JSON)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- INLINE_DATA_PLACEHOLDER -->
+  <!-- INLINE_JS_PLACEHOLDER -->
+</body>
+</html>
