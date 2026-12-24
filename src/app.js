@@ -902,19 +902,23 @@
     const langLabel = state.language === 'both' ? 'עברית + אנגלית' : state.language === 'he' ? 'עברית' : 'אנגלית';
     const lines = [
       `> מאתחל סורק AI-SAST מוזיקלי עבור ${state.playerName}...`,
-      `> סורק ${SONGS.length} שירים [${langLabel}] (מהיר יותר מהמעלית בלנדמרק)...`,
+      `> סורק ${SONGS.length} שירים [${langLabel}] (עדיין יותר מהיר מהמעלית בלנדמרק)...`,
       `> בודק אם זה קומה -2 בלנדמרק או -3 ב-Wiz...`,
+      `> מוודא שהמיקרופון לא תקוע במערת החניונים של שרונה...`,
+      `> ממתין שה-CR על הקול שלך יעבור Approve...`,
+      `> בודק התאמה לפוסט בקבוצת ״סיבה למסיבה״...`,
       `> נמצאו 0 פגיעויות קרינג׳ קריטיות — הווייב שלך מאושר ✨`,
     ];
 
     log.innerHTML = '';
+    const stepMs = 700;
     lines.forEach((text, i) => {
       setTimeout(() => {
         const div = document.createElement('div');
         div.className = `log-line${i === lines.length - 1 ? ' success' : ''}`;
         div.textContent = text;
         log.appendChild(div);
-      }, i * 320);
+      }, i * stepMs);
     });
 
     setTimeout(() => {
@@ -923,7 +927,7 @@
       state.pageOffset = 0;
       renderResults();
       showScreen('results');
-    }, 1500);
+    }, lines.length * stepMs + 850);
   }
 
   // ---------------- RENDERING: RESULTS & SONG CARDS ----------------

@@ -771,10 +771,10 @@ html, body {
 .terminal-body {
   padding: 14px 16px 18px;
   font-family: var(--font-mono);
-  font-size: 0.8rem;
-  line-height: 1.7;
+  font-size: 0.82rem;
+  line-height: 1.85;
   color: #7dd3fc;
-  min-height: 112px;
+  min-height: 215px;
 }
 
 .log-line {
