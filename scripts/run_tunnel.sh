@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-REPO_DIR="/home/openclaw-user/.gemini/antigravity-cli/scratch/karaoke-night"
-CLOUDFLARED="/home/openclaw-user/.local/bin/cloudflared"
+REPO_DIR="${KARAOKE_REPO_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+CLOUDFLARED="${CLOUDFLARED_BIN:-${HOME}/.local/bin/cloudflared}"
 CONFIG_FILE="${REPO_DIR}/docs/api-config.json"
 
 mkdir -p "$(dirname "$CONFIG_FILE")"
