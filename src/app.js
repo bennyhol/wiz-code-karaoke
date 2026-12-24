@@ -1030,7 +1030,11 @@
       }
       state.selectedIds.push(songId);
     }
-    renderResults();
+    if (state.rankedSongs.length > 0 && state.persona) {
+      renderResults();
+    } else {
+      updateDock();
+    }
     if (!$('modal-browse').classList.contains('hidden')) {
       renderBrowseList();
     }
@@ -1106,6 +1110,25 @@
     $('browse-total').textContent = SONGS.length;
     $('host-catalog-total').textContent = SONGS.length;
     $('catalog-count-pill').textContent = SONGS.length;
+    $('header-song-count').textContent = SONGS.length;
+    $('welcome-browse-count').textContent = SONGS.length;
+  }
+
+  function updateBrowseFooterActions() {
+    const count = state.selectedIds.length;
+    const lockBtn = $('btn-browse-lock-in');
+    const quickName = $('browse-quick-name');
+    const onDone = screens.done.classList.contains('active');
+
+    if (count > 0) {
+      lockBtn.classList.remove('hidden');
+      lockBtn.textContent = onDone ? 'עדכון ושמירה 🎉' : 'לנעול בחירות 🎉';
+      const hasName = Boolean((state.playerName || $('player-name').value || '').trim());
+      quickName.classList.toggle('hidden', hasName);
+    } else {
+      lockBtn.classList.add('hidden');
+      quickName.classList.add('hidden');
+    }
   }
 
   function renderBrowseList() {
@@ -1149,13 +1172,19 @@
             ${isHe ? '🇮🇱 עברית' : '🇬🇧 אנגלית'} • ${escapeHtml(genreLabel(s.genre))} • ${s.year} • ${formatDiffLabel(s.vocal_difficulty)} • ${formatStageLabel(s.format)}
           </div>
         </div>
-        <div class="pick-check" aria-hidden="true">${isSelected ? '✓' : ''}</div>
+        <div class="browse-row-right">
+          <a href="${escapeHtml(s.youtube_karaoke_url)}" target="_blank" rel="noopener" class="yt-link" title="צפייה ביוטיוב קריוקי">▶ יוטיוב</a>
+          <div class="pick-check" aria-hidden="true">${isSelected ? '✓' : ''}</div>
+        </div>
       `;
+      const yt = row.querySelector('.yt-link');
+      yt.addEventListener('click', (e) => e.stopPropagation());
       row.addEventListener('click', () => toggleSongSelection(s.id));
       frag.appendChild(row);
     });
     list.appendChild(frag);
     updateDock();
+    updateBrowseFooterActions();
   }
 
   // ---------------- HOST PLAYLIST COMPILER (PASTE FALLBACK) ----------------
@@ -1393,10 +1422,44 @@
       renderResults();
     });
 
-    $('btn-open-browse').addEventListener('click', () => {
+    const openBrowseModal = () => {
       $('modal-browse').classList.remove('hidden');
       renderBrowseList();
       $('browse-search').focus();
+    };
+    ['btn-open-browse', 'btn-header-browse', 'btn-welcome-browse', 'btn-quiz-browse', 'btn-done-browse'].forEach((id) => {
+      const el = $(id);
+      if (el) el.addEventListener('click', openBrowseModal);
+    });
+
+    $('btn-browse-lock-in').addEventListener('click', () => {
+      if (state.selectedIds.length === 0) return;
+      const typedName = (
+        state.playerName ||
+        $('player-name').value ||
+        $('browse-quick-name').value ||
+        ''
+      ).trim();
+      if (!typedName) {
+        $('browse-quick-name').classList.remove('hidden');
+        $('browse-quick-name').focus();
+        showToast('כתבו את השם שלכם כדי שנשמור את הבחירות!');
+        return;
+      }
+      state.playerName = typedName;
+      $('player-name').value = typedName;
+      if (!state.persona) {
+        state.persona = {
+          emoji: '🎯',
+          name: 'בוחר/ת ישיר/ה מהקטלוג',
+          desc: 'יודע/ת בדיוק מה בא לך לשיר — בלי הקדמות, ישר לבמה.',
+        };
+      }
+      $('modal-browse').classList.add('hidden');
+      renderDoneScreen();
+      showScreen('done');
+      launchConfetti();
+      saveSubmissionToBackend();
     });
 
     $('browse-search').addEventListener('input', renderBrowseList);
@@ -1428,7 +1491,13 @@
       }
     });
 
-    $('btn-edit-picks').addEventListener('click', () => showScreen('results'));
+    $('btn-edit-picks').addEventListener('click', () => {
+      if (state.rankedSongs.length > 0) {
+        showScreen('results');
+      } else {
+        openBrowseModal();
+      }
+    });
     $('btn-retake').addEventListener('click', () => {
       state.currentQ = 0;
       state.answers = {};

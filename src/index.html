@@ -44,11 +44,17 @@
           <span class="brand-sub">סריקת AI-SAST למיתרי הקול 🪄</span>
         </div>
       </div>
-      <div class="eq-badge" aria-hidden="true" title="וייב קריוקי חי">
-        <span class="eq-bar"></span>
-        <span class="eq-bar"></span>
-        <span class="eq-bar"></span>
-        <span class="eq-bar"></span>
+      <div class="header-actions">
+        <button type="button" class="header-browse-btn" id="btn-header-browse" title="פתיחת רשימת כל השירים וחיפוש">
+          <span>🔍</span>
+          <span>כל השירים (<span id="header-song-count">287</span>)</span>
+        </button>
+        <div class="eq-badge" aria-hidden="true" title="וייב קריוקי חי">
+          <span class="eq-bar"></span>
+          <span class="eq-bar"></span>
+          <span class="eq-bar"></span>
+          <span class="eq-bar"></span>
+        </div>
       </div>
     </header>
 
@@ -108,6 +114,10 @@
             <span>יאללה, תסרקו אותי</span>
             <span class="btn-icon">✨</span>
           </button>
+
+          <button type="button" class="btn btn-outline btn-block" id="btn-welcome-browse">
+            🔍 כבר יודע/ת מה לשיר? חיפוש בכל <span id="welcome-browse-count">287</span> השירים
+          </button>
         </form>
 
         <div class="welcome-perks">
@@ -121,7 +131,10 @@
       <section class="screen" id="screen-quiz" aria-live="polite">
         <div class="quiz-top">
           <button type="button" class="btn-ghost-sm" id="btn-back">חזרה →</button>
-          <div class="quiz-step-label" id="quiz-step-label">שאלה 1 מתוך 6</div>
+          <div class="quiz-top-left">
+            <button type="button" class="btn-ghost-sm" id="btn-quiz-browse">🔍 רשימת שירים</button>
+            <div class="quiz-step-label" id="quiz-step-label">שאלה 1 מתוך 6</div>
+          </div>
         </div>
 
         <div class="progress-track" aria-hidden="true">
@@ -236,6 +249,7 @@
 
         <div class="done-secondary-actions">
           <button type="button" class="btn-link" id="btn-edit-picks">→ לשנות את השירים שלי</button>
+          <button type="button" class="btn-link" id="btn-done-browse">🔍 חיפוש בכל השירים</button>
           <button type="button" class="btn-link" id="btn-new-player">✨ להתחיל מחדש עבור וויזרד אחר</button>
         </div>
       </section>
@@ -307,9 +321,19 @@
       <div class="browse-count-bar" id="browse-count-bar"></div>
       <div class="browse-list" id="browse-list"></div>
 
-      <div class="modal-footer">
+      <div class="modal-footer browse-modal-footer">
         <span class="modal-selected-info" id="browse-selected-info">נבחרו 0 / 3 שירים</span>
-        <button type="button" class="btn btn-primary btn-sm" data-close="modal-browse">סיום</button>
+        <div class="browse-footer-actions">
+          <input
+            type="text"
+            id="browse-quick-name"
+            class="text-input browse-name-input hidden"
+            placeholder="השם שלך..."
+            maxlength="40"
+          />
+          <button type="button" class="btn btn-primary btn-sm hidden" id="btn-browse-lock-in">לנעול בחירות 🎉</button>
+          <button type="button" class="btn btn-outline btn-sm" data-close="modal-browse">סגירה</button>
+        </div>
       </div>
     </div>
   </div>

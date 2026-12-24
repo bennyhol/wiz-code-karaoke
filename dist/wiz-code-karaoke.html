@@ -213,6 +213,50 @@ html, body {
   font-weight: 500;
 }
 
+/* Header right-side actions (browse pill + equalizer) */
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.header-browse-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(56, 189, 248, 0.38);
+  background: rgba(255, 255, 255, 0.11);
+  backdrop-filter: blur(10px);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.2s, border-color 0.2s, transform 0.15s;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .header-browse-btn:hover {
+    background: rgba(2, 84, 236, 0.45);
+    border-color: var(--wiz-cyan);
+    transform: translateY(-1px);
+  }
+}
+
+.header-browse-btn:active {
+  transform: scale(0.97);
+}
+
+.quiz-top-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 /* Mini animated audio equalizer */
 .eq-badge {
   display: flex;
@@ -1520,6 +1564,32 @@ html, body {
   color: var(--text-muted);
 }
 
+.browse-row-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.browse-modal-footer {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.browse-footer-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.browse-name-input {
+  width: 145px;
+  padding: 7px 11px !important;
+  font-size: 0.84rem !important;
+  border-radius: var(--radius-pill) !important;
+}
+
 .modal-footer {
   padding: 12px 22px;
   border-top: 1px solid var(--border);
@@ -1699,6 +1769,9 @@ html, body {
   .browse-filters { grid-template-columns: 1fr 1fr; }
   .persona-banner { flex-direction: column; align-items: flex-start; }
   .dock-text { display: none; }
+  .eq-badge { display: none; }
+  .header-browse-btn { padding: 6px 11px; font-size: 0.78rem; }
+  .browse-name-input { width: 120px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1748,11 +1821,17 @@ html, body {
           <span class="brand-sub">סריקת AI-SAST למיתרי הקול 🪄</span>
         </div>
       </div>
-      <div class="eq-badge" aria-hidden="true" title="וייב קריוקי חי">
-        <span class="eq-bar"></span>
-        <span class="eq-bar"></span>
-        <span class="eq-bar"></span>
-        <span class="eq-bar"></span>
+      <div class="header-actions">
+        <button type="button" class="header-browse-btn" id="btn-header-browse" title="פתיחת רשימת כל השירים וחיפוש">
+          <span>🔍</span>
+          <span>כל השירים (<span id="header-song-count">287</span>)</span>
+        </button>
+        <div class="eq-badge" aria-hidden="true" title="וייב קריוקי חי">
+          <span class="eq-bar"></span>
+          <span class="eq-bar"></span>
+          <span class="eq-bar"></span>
+          <span class="eq-bar"></span>
+        </div>
       </div>
     </header>
 
@@ -1812,6 +1891,10 @@ html, body {
             <span>יאללה, תסרקו אותי</span>
             <span class="btn-icon">✨</span>
           </button>
+
+          <button type="button" class="btn btn-outline btn-block" id="btn-welcome-browse">
+            🔍 כבר יודע/ת מה לשיר? חיפוש בכל <span id="welcome-browse-count">287</span> השירים
+          </button>
         </form>
 
         <div class="welcome-perks">
@@ -1825,7 +1908,10 @@ html, body {
       <section class="screen" id="screen-quiz" aria-live="polite">
         <div class="quiz-top">
           <button type="button" class="btn-ghost-sm" id="btn-back">חזרה →</button>
-          <div class="quiz-step-label" id="quiz-step-label">שאלה 1 מתוך 6</div>
+          <div class="quiz-top-left">
+            <button type="button" class="btn-ghost-sm" id="btn-quiz-browse">🔍 רשימת שירים</button>
+            <div class="quiz-step-label" id="quiz-step-label">שאלה 1 מתוך 6</div>
+          </div>
         </div>
 
         <div class="progress-track" aria-hidden="true">
@@ -1940,6 +2026,7 @@ html, body {
 
         <div class="done-secondary-actions">
           <button type="button" class="btn-link" id="btn-edit-picks">→ לשנות את השירים שלי</button>
+          <button type="button" class="btn-link" id="btn-done-browse">🔍 חיפוש בכל השירים</button>
           <button type="button" class="btn-link" id="btn-new-player">✨ להתחיל מחדש עבור וויזרד אחר</button>
         </div>
       </section>
@@ -2011,9 +2098,19 @@ html, body {
       <div class="browse-count-bar" id="browse-count-bar"></div>
       <div class="browse-list" id="browse-list"></div>
 
-      <div class="modal-footer">
+      <div class="modal-footer browse-modal-footer">
         <span class="modal-selected-info" id="browse-selected-info">נבחרו 0 / 3 שירים</span>
-        <button type="button" class="btn btn-primary btn-sm" data-close="modal-browse">סיום</button>
+        <div class="browse-footer-actions">
+          <input
+            type="text"
+            id="browse-quick-name"
+            class="text-input browse-name-input hidden"
+            placeholder="השם שלך..."
+            maxlength="40"
+          />
+          <button type="button" class="btn btn-primary btn-sm hidden" id="btn-browse-lock-in">לנעול בחירות 🎉</button>
+          <button type="button" class="btn btn-outline btn-sm" data-close="modal-browse">סגירה</button>
+        </div>
       </div>
     </div>
   </div>
@@ -3177,7 +3274,11 @@ html, body {
       }
       state.selectedIds.push(songId);
     }
-    renderResults();
+    if (state.rankedSongs.length > 0 && state.persona) {
+      renderResults();
+    } else {
+      updateDock();
+    }
     if (!$('modal-browse').classList.contains('hidden')) {
       renderBrowseList();
     }
@@ -3253,6 +3354,25 @@ html, body {
     $('browse-total').textContent = SONGS.length;
     $('host-catalog-total').textContent = SONGS.length;
     $('catalog-count-pill').textContent = SONGS.length;
+    $('header-song-count').textContent = SONGS.length;
+    $('welcome-browse-count').textContent = SONGS.length;
+  }
+
+  function updateBrowseFooterActions() {
+    const count = state.selectedIds.length;
+    const lockBtn = $('btn-browse-lock-in');
+    const quickName = $('browse-quick-name');
+    const onDone = screens.done.classList.contains('active');
+
+    if (count > 0) {
+      lockBtn.classList.remove('hidden');
+      lockBtn.textContent = onDone ? 'עדכון ושמירה 🎉' : 'לנעול בחירות 🎉';
+      const hasName = Boolean((state.playerName || $('player-name').value || '').trim());
+      quickName.classList.toggle('hidden', hasName);
+    } else {
+      lockBtn.classList.add('hidden');
+      quickName.classList.add('hidden');
+    }
   }
 
   function renderBrowseList() {
@@ -3296,13 +3416,19 @@ html, body {
             ${isHe ? '🇮🇱 עברית' : '🇬🇧 אנגלית'} • ${escapeHtml(genreLabel(s.genre))} • ${s.year} • ${formatDiffLabel(s.vocal_difficulty)} • ${formatStageLabel(s.format)}
           </div>
         </div>
-        <div class="pick-check" aria-hidden="true">${isSelected ? '✓' : ''}</div>
+        <div class="browse-row-right">
+          <a href="${escapeHtml(s.youtube_karaoke_url)}" target="_blank" rel="noopener" class="yt-link" title="צפייה ביוטיוב קריוקי">▶ יוטיוב</a>
+          <div class="pick-check" aria-hidden="true">${isSelected ? '✓' : ''}</div>
+        </div>
       `;
+      const yt = row.querySelector('.yt-link');
+      yt.addEventListener('click', (e) => e.stopPropagation());
       row.addEventListener('click', () => toggleSongSelection(s.id));
       frag.appendChild(row);
     });
     list.appendChild(frag);
     updateDock();
+    updateBrowseFooterActions();
   }
 
   // ---------------- HOST PLAYLIST COMPILER (PASTE FALLBACK) ----------------
@@ -3540,10 +3666,44 @@ html, body {
       renderResults();
     });
 
-    $('btn-open-browse').addEventListener('click', () => {
+    const openBrowseModal = () => {
       $('modal-browse').classList.remove('hidden');
       renderBrowseList();
       $('browse-search').focus();
+    };
+    ['btn-open-browse', 'btn-header-browse', 'btn-welcome-browse', 'btn-quiz-browse', 'btn-done-browse'].forEach((id) => {
+      const el = $(id);
+      if (el) el.addEventListener('click', openBrowseModal);
+    });
+
+    $('btn-browse-lock-in').addEventListener('click', () => {
+      if (state.selectedIds.length === 0) return;
+      const typedName = (
+        state.playerName ||
+        $('player-name').value ||
+        $('browse-quick-name').value ||
+        ''
+      ).trim();
+      if (!typedName) {
+        $('browse-quick-name').classList.remove('hidden');
+        $('browse-quick-name').focus();
+        showToast('כתבו את השם שלכם כדי שנשמור את הבחירות!');
+        return;
+      }
+      state.playerName = typedName;
+      $('player-name').value = typedName;
+      if (!state.persona) {
+        state.persona = {
+          emoji: '🎯',
+          name: 'בוחר/ת ישיר/ה מהקטלוג',
+          desc: 'יודע/ת בדיוק מה בא לך לשיר — בלי הקדמות, ישר לבמה.',
+        };
+      }
+      $('modal-browse').classList.add('hidden');
+      renderDoneScreen();
+      showScreen('done');
+      launchConfetti();
+      saveSubmissionToBackend();
     });
 
     $('browse-search').addEventListener('input', renderBrowseList);
@@ -3575,7 +3735,13 @@ html, body {
       }
     });
 
-    $('btn-edit-picks').addEventListener('click', () => showScreen('results'));
+    $('btn-edit-picks').addEventListener('click', () => {
+      if (state.rankedSongs.length > 0) {
+        showScreen('results');
+      } else {
+        openBrowseModal();
+      }
+    });
     $('btn-retake').addEventListener('click', () => {
       state.currentQ = 0;
       state.answers = {};
