@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Wiz Code Karaoke Night — Pure Client-Side Game & Recommendation Engine
+   Wiz Code Karaoke Night — Hebrew Edition (Pure JS Engine + Live Save)
    ========================================================================== */
 
 (function () {
@@ -9,274 +9,294 @@
   const SONGS_BY_ID = new Map(SONGS.map((s) => [s.id, s]));
   const MAX_PICKS = 3;
 
-  // ---------------- QUIZ DEFINITION (6 Short, Funny Wiz Code Questions) ----------------
+  const GENRE_HE = {
+    'Pop': 'פופ',
+    'Rock': 'רוק',
+    'Israeli Rock': 'רוק ישראלי',
+    'Israeli Classic': 'קלאסיקה ישראלית',
+    'Israeli Pop': 'פופ ישראלי',
+    'Power Ballad': 'בלדת עוצמה',
+    'Mizrahi & Party': 'מזרחית וחפלה',
+    'Hip-Hop': 'היפ-הופ',
+    'Disco & Funk': 'דיסקו ופאנק',
+    'R&B & Soul': 'R&B וסול',
+    'Indie & Alt': 'אינדי ואלטרנטיבי',
+    'Israeli Hip-Hop': 'היפ-הופ ישראלי',
+    'Musical & Disney': 'מחזות זמר ודיסני',
+  };
+
+  function genreLabel(g) {
+    return GENRE_HE[g] || g;
+  }
+
+  // ---------------- QUIZ DEFINITION (6 שאלות קצרות ומצחיקות בווייב של Wiz Code) ----------------
   const QUESTIONS = [
     {
       id: 'mic_readiness',
-      tag: '01 // MIC READINESS',
-      title: "It's karaoke night after shipping a big release (on a Tuesday — obviously never Friday). Someone hands you the mic — your move?",
-      hint: 'Pick the response that feels spiritually accurate.',
+      tag: '01 // מוכנות למיקרופון',
+      title: 'נגמר יום עבודה אש (בשלישי — כי ברור שאנחנו לא עושים דיפלוי בשישי), ירדת לביונדינג ומישהו דחף לך מיקרופון ליד. התגובה?',
+      hint: 'תבחר/י את התגובה שהכי מדויקת רוחנית.',
       options: [
         {
           id: 'p0_grab',
           emoji: '🎤',
-          title: 'Grab it like a P0 incident',
-          sub: 'Born ready. Point me to the biggest chorus in the building.',
+          title: 'חוטף/ת אותו כמו P0',
+          sub: 'נולדתי לזה. תנו לי פזמון שירעיד את לנדמרק.',
           weights: { energy: 5, sing_along: 5, drama: 4, styles: ['anthem', 'power_belt'], moods: ['hype', 'epic', 'iconic'] },
         },
         {
           id: 'squad_deploy',
           emoji: '👯',
-          title: 'Only if my squad deploys with me',
-          sub: 'I run best in a high-availability cluster on stage.',
+          title: 'רק אם הצוות עולה איתי',
+          sub: 'אני רץ/ה הכי טוב בקלאסטר — לבד אני לא עולה לבמה.',
           weights: { energy: 4, sing_along: 5, danceability: 4, formats: ['group', 'duet'], moods: ['party', 'feelgood'] },
         },
         {
           id: 'smooth_cruise',
           emoji: '😎',
-          title: 'Keep it smooth & effortless',
-          sub: 'Give me a cool groove where nobody has to shatter glass.',
+          title: 'זורם/ת על משהו קליל וסטייל',
+          sub: 'תנו לי גרוב נעים בלי צורך לשבור כוסות בחדר.',
           weights: { energy: 3, sing_along: 4, drama: 2, difficulty: 'easy', styles: ['melodic', 'groovy'], moods: ['chill', 'feelgood'] },
         },
         {
           id: 'full_drama',
           emoji: '🎭',
-          title: 'Unleash maximum theatrical drama',
-          sub: 'Dim the lights. This room is about to feel emotions.',
+          title: 'מכבה אורות ומביא/ה מקסימום דרמה',
+          sub: 'הולך/ת לרגש פה ברמת פוסט ״איזה מרגששש״ בוואטסאפ.',
           weights: { energy: 4, drama: 5, sing_along: 5, styles: ['power_belt', 'melodic'], moods: ['emotional', 'epic', 'romantic'] },
         },
       ],
     },
     {
       id: 'genre_vibe',
-      tag: '02 // HEADPHONES AUDIT',
-      title: "What's actually playing in your noise-canceling headphones during deep coding?",
-      hint: 'No judgment — our scanner is read-only.',
+      tag: '02 // ביקורת אוזניות',
+      title: 'בכנות מוחלטת — מה באמת מתנגן לך באוזניות בזמן שכל ה-CRים מתעכבים?',
+      hint: 'בלי שיפוטיות — הסורק שלנו הוא Read-Only.',
       options: [
         {
           id: 'pop_dance',
           emoji: '⚡',
-          title: 'Pop & Dance Bangers',
-          sub: 'Giant hooks, bright synths, zero skips.',
+          title: 'פופ ודאנס עם אפס דילוגים',
+          sub: 'הוקים ענקיים, קצב גבוה, וייב של האפי האוור.',
           weights: { genres: ['Pop', 'Israeli Pop', 'Disco & Funk'], danceability: 5, energy: 5, moods: ['party', 'feelgood', 'hype'] },
         },
         {
           id: 'rock_guitar',
           emoji: '🎸',
-          title: 'Rock, Indie & Air-Guitar Classics',
-          sub: 'Big riffs, loud drums, dramatic head-nods at the desk.',
+          title: 'רוק, אינדי וגיטרות אוויר',
+          sub: 'ריפים חזקים והנהונים דרמטיים מול המסך.',
           weights: { genres: ['Rock', 'Indie & Alt', 'Israeli Rock'], energy: 5, drama: 4, moods: ['rebellious', 'epic', 'hype'] },
         },
         {
           id: 'throwbacks',
           emoji: '📼',
-          title: 'Timeless Classics & Nostalgia',
-          sub: 'If it peaked before Kubernetes existed, I know every word.',
+          title: 'נוסטלגיה וקלאסיקות על-זמניות',
+          sub: 'אם זה יצא לפני שקוברנטיס נולד — אני זוכר/ת כל מילה.',
           weights: { genres: ['Israeli Classic', 'Rock', 'Pop', 'Power Ballad', 'Disco & Funk'], nostalgia: 5, sing_along: 5, moods: ['nostalgic', 'iconic', 'feelgood'] },
         },
         {
           id: 'hiphop_groove',
           emoji: '🔥',
-          title: 'Hip-Hop, Rap & Soulful Grooves',
-          sub: 'Give me rhythm, flow, and effortless swagger.',
+          title: 'היפ-הופ, ראפ וגרוב',
+          sub: 'תנו לי פלואו, קצב וקצת פוזה.',
           weights: { genres: ['Hip-Hop', 'Israeli Hip-Hop', 'R&B & Soul'], styles: ['rap_talk', 'groovy'], danceability: 4, moods: ['hype', 'cheeky', 'iconic'] },
         },
         {
           id: 'party_hafla',
           emoji: '🎉',
-          title: 'Pure Party, Disco & Hafla',
-          sub: 'Instant celebration mode — clapping is mandatory.',
+          title: 'חפלה, דיסקו וסיבה למסיבה',
+          sub: 'כפיים באוויר, אנרגיות של אפטר בטיול לתאילנד.',
           weights: { genres: ['Mizrahi & Party', 'Disco & Funk', 'Israeli Pop', 'Pop'], danceability: 5, energy: 5, sing_along: 5, moods: ['party', 'feelgood', 'cheeky'] },
         },
       ],
     },
     {
       id: 'era_pref',
-      tag: '03 // LEGACY VS. MODERN',
-      title: 'Which musical era has zero bugs in your book?',
-      hint: 'Choose your favorite release branch.',
+      tag: '03 // לגאסי או גרסה אחרונה?',
+      title: 'איזה עשור מוזיקלי עובר אצלך עם אפס CVEs?',
+      hint: 'בחר/י את הבראנץ׳ המועדף עליך.',
       options: [
         {
           id: 'era_classic',
           emoji: '🕺',
-          title: '60s – 80s Legends',
-          sub: 'Battle-tested anthems that never get deprecated.',
+          title: 'שנות ה-60 עד ה-80',
+          sub: 'קלאסיקות שלא מתיישנות (בניגוד למעליות בלנדמרק).',
           weights: { decades: ['60s', '70s', '80s'], nostalgia: 5 },
         },
         {
           id: 'era_90s',
           emoji: '💿',
-          title: 'The 90s Golden Age',
-          sub: 'Boybands, Britpop, Israeli rock legends & peak nostalgia.',
+          title: 'שנות ה-90 הזהובות',
+          sub: 'להקות בנים, רוק ישראלי ושיא הנוסטלגיה.',
           weights: { decades: ['90s'], nostalgia: 5 },
         },
         {
           id: 'era_2000s',
           emoji: '🎧',
-          title: '2000s Peak Throwbacks',
-          sub: 'The era of iPods, pop-punk & unstoppable club hits.',
+          title: 'שנות ה-2000 הלוהטות',
+          sub: 'עידן האייפוד, פופ-פאנק ולהיטי מסיבות.',
           weights: { decades: ['2000s'], nostalgia: 4 },
         },
         {
           id: 'era_modern',
           emoji: '🚀',
-          title: '2010s – Now (Latest Release)',
-          sub: 'Fresh chart-toppers and modern crowd favorites.',
+          title: '2010 ועד היום (Latest Release)',
+          sub: 'רק להיטים חדשים וטריים.',
           weights: { decades: ['2010s', '2020s'], nostalgia: 2 },
         },
         {
           id: 'era_any',
           emoji: '🌈',
-          title: 'Full Backward Compatibility',
-          sub: 'Surprise me — great songs are great songs in any decade.',
+          title: 'תאימות לאחור מלאה',
+          sub: 'תפתיעו אותי — שיר טוב זה שיר טוב בכל עשור.',
           weights: { decades: ['60s', '70s', '80s', '90s', '2000s', '2010s', '2020s'] },
         },
       ],
     },
     {
       id: 'vocal_spec',
-      tag: '04 // VOCAL ARCHITECTURE',
-      title: "Be honest — what's your vocal spec sheet tonight?",
-      hint: "We'll match song difficulty so you sound awesome.",
+      tag: '04 // מפרט טכני של הקול',
+      title: 'בכנות — איך נגדיר את הארכיטקטורה הקולית שלך הערב?',
+      hint: 'נתאים את רמת הקושי כדי שיישמע פגז.',
       options: [
         {
           id: 'vocal_easy',
           emoji: '😌',
-          title: 'Easy Sing-Along & Good Vibes',
-          sub: 'Friendly range, catchy chorus — let the crowd carry the high notes.',
+          title: 'שירה קלילה ווייבים טובים',
+          sub: 'טונים נוחים ופזמון קליט — שהקהל יחזיק את הגבוהים.',
           weights: { difficulty: 'easy', styles: ['melodic', 'anthem'], sing_along: 5 },
         },
         {
           id: 'vocal_rhythm',
           emoji: '🎙️',
-          title: 'Talk-Sing, Rap & Groove Pro',
-          sub: 'Pitch is a suggestion; rhythm and charisma are the real product.',
+          title: 'דיבור-שירה, ראפ וכריזמה',
+          sub: 'לדייק בצליל זה אופציונלי; קצב ונוכחות זה המוצר.',
           weights: { difficulty: 'easy', styles: ['rap_talk', 'groovy'], humor: 4 },
         },
         {
           id: 'vocal_mid',
           emoji: '🎶',
-          title: 'Solid Mid-Range Performer',
-          sub: 'Comfortable melodies with a few moments to shine.',
+          title: 'ביניים יציב ובטוח',
+          sub: 'מלודיה נעימה עם כמה רגעים טובים להבריק.',
           weights: { difficulty: 'medium', styles: ['melodic', 'anthem', 'groovy'] },
         },
         {
           id: 'vocal_diva',
           emoji: '🌟',
-          title: 'Full Glass-Shattering Powerhouse',
-          sub: 'Hand me the Whitney / Freddie / Rita notes and watch me risk it all.',
+          title: 'דיווה שוברת זכוכיות',
+          sub: 'תנו לי וויטני / פרדי / ריטה ותחזיקו חזק.',
           weights: { difficulty: 'hard', styles: ['power_belt', 'anthem'], drama: 5 },
         },
       ],
     },
     {
       id: 'stage_mode',
-      tag: '05 // STAGE DEPLOYMENT',
-      title: 'Pick your ideal deployment strategy on stage:',
-      hint: 'How many teammates are coming up with you?',
+      tag: '05 // אסטרטגיית פריסה על הבמה',
+      title: 'איך עולים לבמה הערב?',
+      hint: 'כמה וויזרדים עולים איתך?',
       options: [
         {
           id: 'mode_solo',
           emoji: '👑',
-          title: 'Solo Spotlight (Single-Tenant)',
-          sub: 'Just me, the mic, and main-character energy.',
+          title: 'סולו באור הזרקורים (Single-Tenant)',
+          sub: 'רק אני, המיקרופון ואנרגיה של דמות ראשית.',
           weights: { formats: ['solo'] },
         },
         {
           id: 'mode_duet',
           emoji: '🤝',
-          title: 'Pair Programming (Duet)',
-          sub: 'Two mics, double the fun, half the stage fright.',
+          title: 'דואט Pair Programming',
+          sub: 'גורר/ת איתי עוד וויזרד — חצי פחד במה, כפול כיף.',
           weights: { formats: ['duet'] },
         },
         {
           id: 'mode_group',
           emoji: '🌍',
-          title: 'Distributed Cluster (Full-Room Sing-Along)',
-          sub: 'A giant chorus where the entire Wiz Code room sings with me.',
+          title: 'כל החדר שר איתי (Cluster)',
+          sub: 'פזמון ענק שגורם אפילו לקומה 3 להצטרף.',
           weights: { formats: ['group'], sing_along: 5 },
         },
       ],
     },
     {
       id: 'room_vibe',
-      tag: '06 // FINAL PAYLOAD',
-      title: 'What vibe are you shipping to the karaoke room tonight?',
-      hint: 'Last question before the Vibe Scanner runs!',
+      tag: '06 // הפיילוד של הערב',
+      title: 'שאלה אחרונה: איזה וייב את/ה משגר/ת לחדר הקריוקי?',
+      hint: 'תיכף סורק הווייבים רץ!',
       options: [
         {
           id: 'vibe_party',
           emoji: '🪩',
-          title: 'Pure Party & Dancing',
-          sub: 'Hands up, zero sitting down, instant weekend energy.',
+          title: 'מסיבה, ריקודים והרמות',
+          sub: 'אין ישיבה על כיסאות — ישר לקבוצת ״סיבה למסיבה״.',
           weights: { energy: 5, danceability: 5, moods: ['party', 'feelgood', 'hype'] },
         },
         {
           id: 'vibe_cheeky',
           emoji: '😂',
-          title: 'Cheeky, Funny & Iconic',
-          sub: 'Zero ego, maximum laughs, unforgettable crowd moments.',
+          title: 'מצחיק, קאמפי ואייקוני',
+          sub: 'אפס אגו, מקסימום צחוקים וסטיקרים חדשים לוואטסאפ.',
           weights: { humor: 5, sing_along: 5, genres: ['Musical & Disney', 'Pop', 'Israeli Classic'], moods: ['cheeky', 'iconic', 'feelgood'] },
         },
         {
           id: 'vibe_drama',
           emoji: '🎻',
-          title: 'Maximum Drama & Goosebumps',
-          sub: 'Phone flashlights up. Big soaring choruses and all the feels.',
+          title: 'דרמה, רגש וצמרמורות',
+          sub: 'פלאשים של טלפונים באוויר, דמעות של התרגשות.',
           weights: { drama: 5, moods: ['emotional', 'epic', 'romantic'] },
         },
         {
           id: 'vibe_rock',
           emoji: '🤘',
-          title: 'Epic Rock-Out Anthem',
-          sub: 'Loud, electric, fist-pumping glory from start to finish.',
+          title: 'המנון רוק שובר קירות',
+          sub: 'חזק, רועש, אגרופים באוויר כמו בגמר Wizbledon.',
           weights: { energy: 5, drama: 4, genres: ['Rock', 'Israeli Rock', 'Indie & Alt'], moods: ['hype', 'rebellious', 'epic'] },
         },
       ],
     },
   ];
 
-  // ---------------- 8 WIZ CODE KARAOKE PERSONAS ----------------
+  // ---------------- 8 פרסונות קריוקי בווייב של WIZ CODE ----------------
   const PERSONAS = {
     drama_officer: {
       emoji: '🎭',
-      name: 'The Chief Drama Officer',
-      desc: 'You treat every chorus like a sold-out stadium encore. Zero half-measures, 100% goosebumps.',
+      name: 'סמנכ״ל/ית דרמה ראשי/ת',
+      desc: 'כל פזמון אצלך זה קיסריה בסולד-אאוט. אפס חצאי מידות, 100% צמרמורת ופוסט ״איזה מרגששש״.',
     },
     party_starter: {
       emoji: '🪩',
-      name: 'The Full-Stack Party Starter',
-      desc: 'The second you grab the mic, chairs become obsolete. Your SLA for good vibes is 99.999%.',
+      name: 'מנוע ההרמות של הביונדינג',
+      desc: 'בשנייה שאת/ה תופס/ת מיקרופון הכיסאות מיותרים. זמינות של 99.999% לסיבה למסיבה.',
     },
     duet_icon: {
       emoji: '🤝',
-      name: 'The Pair-Programming Duet Legend',
-      desc: 'Why sing alone when you can recruit a teammate and steal the entire show together?',
+      name: 'אגדת ה-Pair Programming בדואט',
+      desc: 'למה לשיר לבד כשאפשר לגרור עוד וויזרד לבמה ולגנוב יחד את כל ההצגה?',
     },
     nostalgia_architect: {
       emoji: '📼',
-      name: 'The Legacy-Code Nostalgist',
-      desc: 'You respect timeless classics that never broke production—and somehow know every single lyric.',
+      name: 'ארכיטקט/ית נוסטלגיה וקוד לגאסי',
+      desc: 'כבוד לקלאסיקות שלא נשברו מאז שנות ה-90 — ואיכשהו זוכר/ת כל מילה בעל פה.',
     },
     hype_cluster: {
       emoji: '⚡',
-      name: 'The High-Availability Hype Machine',
-      desc: 'You turn a karaoke room into a synchronized crowd choir in under 15 seconds.',
+      name: 'מכונת הרמות ברמת גמר Wizbledon',
+      desc: 'הופך/ת חדר קריוקי למקהלה מסונכרנת תוך פחות מ-15 שניות.',
     },
     cheeky_wizard: {
       emoji: '✨',
-      name: 'The Zero-Ego Karaoke Wizard',
-      desc: 'Pure comedy, charm, and iconic picks. You are here to make the entire team laugh and cheer.',
+      name: 'וויזרד הקריוקי בלי אגו',
+      desc: 'צחוקים, קסם ובחירות אייקוניות. באת לוודא שלצוות יהיו זיכרונות וסטיקרים לשנה שלמה.',
     },
     rock_deployer: {
       emoji: '🎸',
-      name: 'The Zero-Rollback Rockstar',
-      desc: 'Big guitars, bigger energy, zero rollbacks. Air-guitar solos are a core feature, not a bug.',
+      name: 'רוקסטאר בלי רולבאק',
+      desc: 'גיטרות חזקות, אנרגיה מטורפת, אפס רולבאקים — ותמיד ביום שלישי, לעולם לא בשישי.',
     },
     smooth_operator: {
       emoji: '😎',
-      name: 'The Low-Latency Groove Architect',
-      desc: 'Effortless flow, smooth delivery, and immaculate taste. Coolest person in the room, guaranteed.',
+      name: 'ארכיטקט/ית הגרוב השקט',
+      desc: 'פלואו חלק, ביצוע רגוע וטעם מוזיקלי מושלם. הכי קול בחדר, באחריות.',
     },
   };
 
@@ -285,239 +305,18 @@
     playerName: '',
     language: 'both', // 'both' | 'en' | 'he'
     currentQ: 0,
-    answers: {}, // { qId: optionObj }
-    rankedSongs: [], // [{ song, score, matchPct }]
+    answers: {},
+    rankedSongs: [],
     pageOffset: 0,
-    selectedIds: [], // up to 3 song IDs
+    selectedIds: [],
     persona: null,
     submissionId: null,
-    apiBase: null, // resolved asynchronously via api-config.json
+    apiBase: null,
     hostKey: (typeof localStorage !== 'undefined' && localStorage.getItem('wiz_karaoke_host_key')) || '',
     liveSubmissions: [],
     liveRows: [],
     compiledRows: [],
   };
-
-  // ---------------- BACKEND API DISCOVERY & CALLS ----------------
-  let apiConfigPromise = null;
-  function resolveApiBase() {
-    if (state.apiBase !== null) return Promise.resolve(state.apiBase);
-    if (window.location.protocol === 'file:') {
-      state.apiBase = '';
-      return Promise.resolve('');
-    }
-    if (!apiConfigPromise) {
-      apiConfigPromise = fetch('./api-config.json?t=' + Date.now(), { cache: 'no-store' })
-        .then((r) => (r.ok ? r.json() : { apiBase: '' }))
-        .then((cfg) => {
-          state.apiBase = typeof cfg.apiBase === 'string' ? cfg.apiBase.replace(/\/$/, '') : '';
-          return state.apiBase;
-        })
-        .catch(() => {
-          state.apiBase = '';
-          return '';
-        });
-    }
-    return apiConfigPromise;
-  }
-
-  async function saveSubmissionToBackend() {
-    const pill = $('save-status-pill');
-    if (window.location.protocol === 'file:') {
-      pill.className = 'save-status-pill';
-      pill.textContent = '📋 Offline file mode — use Copy or WhatsApp below to send your picks.';
-      return;
-    }
-
-    pill.className = 'save-status-pill';
-    pill.textContent = '⏳ Saving your picks to the Wiz Code playlist…';
-
-    try {
-      const apiBase = await resolveApiBase();
-      const url = `${apiBase}/api/submissions`;
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          id: state.submissionId || undefined,
-          name: state.playerName,
-          persona: state.persona ? state.persona.name : '',
-          language: state.language,
-          song_ids: state.selectedIds,
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok || !data.ok) {
-        throw new Error(data.error || `HTTP ${res.status}`);
-      }
-      state.submissionId = data.id;
-      pill.className = 'save-status-pill saved';
-      pill.textContent = '✅ Saved automatically to the Wiz Code Karaoke Playlist!';
-    } catch (err) {
-      pill.className = 'save-status-pill error';
-      pill.textContent = '⚠️ Auto-save unavailable right now — tap Copy or WhatsApp below to send your picks!';
-      console.warn('Auto-save failed:', err);
-    }
-  }
-
-  async function loadLiveSubmissions() {
-    const authBox = $('host-auth-box');
-    const content = $('host-live-content');
-    const emptyBox = $('live-empty');
-    const tableWrap = $('live-table-wrap');
-
-    if (window.location.protocol === 'file:') {
-      authBox.classList.add('hidden');
-      content.classList.remove('hidden');
-      emptyBox.classList.remove('hidden');
-      emptyBox.textContent = 'Live Saved Replies requires the hosted link. Use the "Paste Slack/WhatsApp" tab when offline!';
-      tableWrap.classList.add('hidden');
-      return;
-    }
-
-    try {
-      const apiBase = await resolveApiBase();
-      const headers = {};
-      if (state.hostKey) headers['X-Host-Key'] = state.hostKey;
-
-      const res = await fetch(`${apiBase}/api/submissions`, { headers, cache: 'no-store' });
-      if (res.status === 401) {
-        authBox.classList.remove('hidden');
-        content.classList.add('hidden');
-        if (state.hostKey) {
-          $('host-auth-error').textContent = 'Incorrect host passcode — please try again.';
-        }
-        return;
-      }
-      const data = await res.json();
-      if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
-
-      authBox.classList.add('hidden');
-      content.classList.remove('hidden');
-      $('host-auth-error').textContent = '';
-      if (state.hostKey) $('btn-host-logout').classList.remove('hidden');
-
-      state.liveSubmissions = data.submissions || [];
-      renderLiveSubmissions();
-    } catch (err) {
-      authBox.classList.add('hidden');
-      content.classList.remove('hidden');
-      emptyBox.classList.remove('hidden');
-      emptyBox.textContent = 'Could not reach the saved replies backend right now. Tap Refresh or check the server.';
-      tableWrap.classList.add('hidden');
-      console.warn('Load live submissions failed:', err);
-    }
-  }
-
-  async function deleteSubmission(subId, singerName) {
-    if (!confirm(`Remove ${singerName}'s saved picks from the playlist?`)) return;
-    try {
-      const apiBase = await resolveApiBase();
-      const headers = {};
-      if (state.hostKey) headers['X-Host-Key'] = state.hostKey;
-      const res = await fetch(`${apiBase}/api/submissions/${encodeURIComponent(subId)}`, {
-        method: 'DELETE',
-        headers,
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      showToast(`Removed ${singerName}'s picks`);
-      await loadLiveSubmissions();
-    } catch (err) {
-      showToast('Failed to delete entry');
-      console.warn(err);
-    }
-  }
-
-  function renderLiveSubmissions() {
-    const rows = [];
-    state.liveSubmissions.forEach((sub) => {
-      (sub.song_ids || []).forEach((sid, idx) => {
-        const song = SONGS_BY_ID.get(sid);
-        if (song) {
-          rows.push({
-            subId: sub.id,
-            singer: sub.name,
-            persona: sub.persona,
-            updatedAt: sub.updated_at,
-            isFirstForSinger: idx === 0,
-            song,
-          });
-        }
-      });
-    });
-    state.liveRows = rows;
-
-    const emptyBox = $('live-empty');
-    const tableWrap = $('live-table-wrap');
-    const dupeBox = $('live-dupes');
-
-    $('btn-live-export-csv').disabled = rows.length === 0;
-    $('btn-live-copy-lineup').disabled = rows.length === 0;
-
-    if (rows.length === 0) {
-      $('live-stats').innerHTML = '<span class="stat-pill">👥 0 Singers</span><span class="stat-pill">🎵 0 Picks</span>';
-      dupeBox.classList.add('hidden');
-      emptyBox.classList.remove('hidden');
-      tableWrap.classList.add('hidden');
-      return;
-    }
-
-    emptyBox.classList.add('hidden');
-    tableWrap.classList.remove('hidden');
-
-    const singersCount = state.liveSubmissions.length;
-    const enCount = rows.filter((r) => r.song.language === 'en').length;
-    const heCount = rows.filter((r) => r.song.language === 'he').length;
-
-    $('live-stats').innerHTML = `
-      <span class="stat-pill">👥 ${singersCount} Singer${singersCount === 1 ? '' : 's'}</span>
-      <span class="stat-pill">🎵 ${rows.length} Saved Picks</span>
-      <span class="stat-pill">🇬🇧 ${enCount} EN / 🇮🇱 ${heCount} HE</span>
-    `;
-
-    const songCounts = new Map();
-    rows.forEach((r) => songCounts.set(r.song.id, (songCounts.get(r.song.id) || 0) + 1));
-    const dupes = [...songCounts.entries()].filter(([, c]) => c > 1);
-    if (dupes.length > 0) {
-      dupeBox.classList.remove('hidden');
-      const items = dupes.map(([id, c]) => {
-        const s = SONGS_BY_ID.get(id);
-        const who = rows.filter((r) => r.song.id === id).map((r) => r.singer).join(' & ');
-        return `<strong>${escapeHtml(s.title)}</strong> (${c}× — ${escapeHtml(who)})`;
-      });
-      dupeBox.innerHTML = `👯 <strong>Duplicate Picks (Duet Opportunity!):</strong> ${items.join(' • ')}`;
-    } else {
-      dupeBox.classList.add('hidden');
-    }
-
-    const tbody = $('live-table-body');
-    tbody.innerHTML = '';
-    rows.forEach((r, idx) => {
-      const isDupe = (songCounts.get(r.song.id) || 0) > 1;
-      const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td>${idx + 1}</td>
-        <td>
-          <strong>${escapeHtml(r.singer)}</strong>
-          ${r.persona ? `<div style="font-size:0.72rem;color:#64748b">${escapeHtml(r.persona)}</div>` : ''}
-        </td>
-        <td ${r.song.language === 'he' ? 'dir="rtl"' : ''}>
-          ${escapeHtml(r.song.title)}${isDupe ? '<span class="dupe-badge" dir="ltr">DUET?</span>' : ''}
-        </td>
-        <td ${r.song.language === 'he' ? 'dir="rtl"' : ''}>${escapeHtml(r.song.artist)}</td>
-        <td>${r.song.language === 'he' ? '🇮🇱 HE' : '🇬🇧 EN'}</td>
-        <td>${escapeHtml(r.song.genre)}</td>
-        <td>${formatDiffLabel(r.song.vocal_difficulty)} • ${r.song.format}</td>
-        <td><a href="${escapeHtml(r.song.youtube_karaoke_url)}" target="_blank" rel="noopener" class="yt-link">▶ YouTube</a></td>
-        <td>${r.isFirstForSinger ? `<button type="button" class="btn-del-row" title="Delete ${escapeHtml(r.singer)}'s picks">🗑️</button>` : ''}</td>
-      `;
-      const delBtn = tr.querySelector('.btn-del-row');
-      if (delBtn) {
-        delBtn.addEventListener('click', () => deleteSubmission(r.subId, r.singer));
-      }
-      tbody.appendChild(tr);
-    });
-  }
 
   // ---------------- DOM REFERENCES ----------------
   const $ = (id) => document.getElementById(id);
@@ -546,7 +345,7 @@
     el.textContent = msg;
     el.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
   }
 
   function showScreen(name) {
@@ -633,6 +432,226 @@
     requestAnimationFrame(tick);
   }
 
+  // ---------------- BACKEND API DISCOVERY & CALLS ----------------
+  let apiConfigPromise = null;
+  function resolveApiBase() {
+    if (state.apiBase !== null) return Promise.resolve(state.apiBase);
+    if (window.location.protocol === 'file:') {
+      state.apiBase = '';
+      return Promise.resolve('');
+    }
+    if (!apiConfigPromise) {
+      apiConfigPromise = fetch('./api-config.json?t=' + Date.now(), { cache: 'no-store' })
+        .then((r) => (r.ok ? r.json() : { apiBase: '' }))
+        .then((cfg) => {
+          state.apiBase = typeof cfg.apiBase === 'string' ? cfg.apiBase.replace(/\/$/, '') : '';
+          return state.apiBase;
+        })
+        .catch(() => {
+          state.apiBase = '';
+          return '';
+        });
+    }
+    return apiConfigPromise;
+  }
+
+  async function saveSubmissionToBackend() {
+    const pill = $('save-status-pill');
+    if (window.location.protocol === 'file:') {
+      pill.className = 'save-status-pill';
+      pill.textContent = '📋 מצב קובץ מקומי — לחצו העתקה או וואטסאפ כדי לשלוח את הבחירות.';
+      return;
+    }
+
+    pill.className = 'save-status-pill';
+    pill.textContent = '⏳ שומר את הבחירות שלך לפלייליסט של Wiz Code…';
+
+    try {
+      const apiBase = await resolveApiBase();
+      const res = await fetch(`${apiBase}/api/submissions`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: state.submissionId || undefined,
+          name: state.playerName,
+          persona: state.persona ? state.persona.name : '',
+          language: state.language,
+          song_ids: state.selectedIds,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || `HTTP ${res.status}`);
+      }
+      state.submissionId = data.id;
+      pill.className = 'save-status-pill saved';
+      pill.textContent = '✅ נשמר אוטומטית לפלייליסט הקריוקי של Wiz Code!';
+    } catch (err) {
+      pill.className = 'save-status-pill error';
+      pill.textContent = '⚠️ השמירה האוטומטית נתקעה (כמו המעלית בלנדמרק) — שלחו בהעתקה או וואטסאפ!';
+      console.warn('Auto-save failed:', err);
+    }
+  }
+
+  async function loadLiveSubmissions() {
+    const authBox = $('host-auth-box');
+    const content = $('host-live-content');
+    const emptyBox = $('live-empty');
+    const tableWrap = $('live-table-wrap');
+
+    if (window.location.protocol === 'file:') {
+      authBox.classList.add('hidden');
+      content.classList.remove('hidden');
+      emptyBox.classList.remove('hidden');
+      emptyBox.textContent = 'טאב התשובות החיות עובד בקישור האונליין. במצב קובץ מקומי השתמשו בטאב ההדבקה.';
+      tableWrap.classList.add('hidden');
+      return;
+    }
+
+    try {
+      const apiBase = await resolveApiBase();
+      const headers = {};
+      if (state.hostKey) headers['X-Host-Key'] = state.hostKey;
+
+      const res = await fetch(`${apiBase}/api/submissions`, { headers, cache: 'no-store' });
+      if (res.status === 401) {
+        authBox.classList.remove('hidden');
+        content.classList.add('hidden');
+        if (state.hostKey) {
+          $('host-auth-error').textContent = 'קוד מארגן שגוי — נסו שוב.';
+        }
+        return;
+      }
+      const data = await res.json();
+      if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+
+      authBox.classList.add('hidden');
+      content.classList.remove('hidden');
+      $('host-auth-error').textContent = '';
+      if (state.hostKey) $('btn-host-logout').classList.remove('hidden');
+
+      state.liveSubmissions = data.submissions || [];
+      renderLiveSubmissions();
+    } catch (err) {
+      authBox.classList.add('hidden');
+      content.classList.remove('hidden');
+      emptyBox.classList.remove('hidden');
+      emptyBox.textContent = 'לא הצלחנו להתחבר לשרת התשובות כרגע. נסו ללחוץ רענון בעוד רגע.';
+      tableWrap.classList.add('hidden');
+      console.warn('Load live submissions failed:', err);
+    }
+  }
+
+  async function deleteSubmission(subId, singerName) {
+    if (!confirm(`למחוק את הבחירות של ${singerName} מהפלייליסט?`)) return;
+    try {
+      const apiBase = await resolveApiBase();
+      const headers = {};
+      if (state.hostKey) headers['X-Host-Key'] = state.hostKey;
+      const res = await fetch(`${apiBase}/api/submissions/${encodeURIComponent(subId)}`, {
+        method: 'DELETE',
+        headers,
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      showToast(`הבחירות של ${singerName} נמחקו`);
+      await loadLiveSubmissions();
+    } catch (err) {
+      showToast('מחיקה נכשלה');
+      console.warn(err);
+    }
+  }
+
+  function renderLiveSubmissions() {
+    const rows = [];
+    state.liveSubmissions.forEach((sub) => {
+      (sub.song_ids || []).forEach((sid, idx) => {
+        const song = SONGS_BY_ID.get(sid);
+        if (song) {
+          rows.push({
+            subId: sub.id,
+            singer: sub.name,
+            persona: sub.persona,
+            updatedAt: sub.updated_at,
+            isFirstForSinger: idx === 0,
+            song,
+          });
+        }
+      });
+    });
+    state.liveRows = rows;
+
+    const emptyBox = $('live-empty');
+    const tableWrap = $('live-table-wrap');
+    const dupeBox = $('live-dupes');
+
+    $('btn-live-export-csv').disabled = rows.length === 0;
+    $('btn-live-copy-lineup').disabled = rows.length === 0;
+
+    if (rows.length === 0) {
+      $('live-stats').innerHTML = '<span class="stat-pill">👥 0 וויזרדים</span><span class="stat-pill">🎵 0 שירים</span>';
+      dupeBox.classList.add('hidden');
+      emptyBox.classList.remove('hidden');
+      tableWrap.classList.add('hidden');
+      return;
+    }
+
+    emptyBox.classList.add('hidden');
+    tableWrap.classList.remove('hidden');
+
+    const singersCount = state.liveSubmissions.length;
+    const enCount = rows.filter((r) => r.song.language === 'en').length;
+    const heCount = rows.filter((r) => r.song.language === 'he').length;
+
+    $('live-stats').innerHTML = `
+      <span class="stat-pill">👥 ${singersCount} וויזרדים</span>
+      <span class="stat-pill">🎵 ${rows.length} שירים שנשמרו</span>
+      <span class="stat-pill">🇮🇱 ${heCount} עברית / 🇬🇧 ${enCount} אנגלית</span>
+    `;
+
+    const songCounts = new Map();
+    rows.forEach((r) => songCounts.set(r.song.id, (songCounts.get(r.song.id) || 0) + 1));
+    const dupes = [...songCounts.entries()].filter(([, c]) => c > 1);
+    if (dupes.length > 0) {
+      dupeBox.classList.remove('hidden');
+      const items = dupes.map(([id, c]) => {
+        const s = SONGS_BY_ID.get(id);
+        const who = rows.filter((r) => r.song.id === id).map((r) => r.singer).join(' ו-');
+        return `<strong>${escapeHtml(s.title)}</strong> (${c}× — ${escapeHtml(who)})`;
+      });
+      dupeBox.innerHTML = `👯 <strong>בחירות כפולות (הזדמנות לדואט!):</strong> ${items.join(' • ')}`;
+    } else {
+      dupeBox.classList.add('hidden');
+    }
+
+    const tbody = $('live-table-body');
+    tbody.innerHTML = '';
+    rows.forEach((r, idx) => {
+      const isDupe = (songCounts.get(r.song.id) || 0) > 1;
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${idx + 1}</td>
+        <td>
+          <strong>${escapeHtml(r.singer)}</strong>
+          ${r.persona ? `<div style="font-size:0.72rem;color:#64748b">${escapeHtml(r.persona)}</div>` : ''}
+        </td>
+        <td ${r.song.language === 'en' ? 'dir="ltr" style="text-align:right"' : ''}>
+          ${escapeHtml(r.song.title)}${isDupe ? '<span class="dupe-badge" dir="rtl">דואט?</span>' : ''}
+        </td>
+        <td ${r.song.language === 'en' ? 'dir="ltr" style="text-align:right"' : ''}>${escapeHtml(r.song.artist)}</td>
+        <td>${r.song.language === 'he' ? '🇮🇱 עברית' : '🇬🇧 אנגלית'}</td>
+        <td>${escapeHtml(genreLabel(r.song.genre))}</td>
+        <td>${formatDiffLabel(r.song.vocal_difficulty)} • ${formatStageLabel(r.song.format)}</td>
+        <td><a href="${escapeHtml(r.song.youtube_karaoke_url)}" target="_blank" rel="noopener" class="yt-link">▶ יוטיוב</a></td>
+        <td>${r.isFirstForSinger ? `<button type="button" class="btn-del-row" title="מחיקת הבחירות של ${escapeHtml(r.singer)}">🗑️</button>` : ''}</td>
+      `;
+      const delBtn = tr.querySelector('.btn-del-row');
+      if (delBtn) {
+        delBtn.addEventListener('click', () => deleteSubmission(r.subId, r.singer));
+      }
+      tbody.appendChild(tr);
+    });
+  }
+
   // ---------------- RECOMMENDATION ENGINE (PURE JS) ----------------
   function buildUserProfile(answers) {
     const profile = {
@@ -668,7 +687,6 @@
       });
     });
 
-    // Explicit vocal_spec overrides earlier soft difficulty hints
     if (answers.vocal_spec && answers.vocal_spec.weights.difficulty) {
       profile.preferredDiff = answers.vocal_spec.weights.difficulty;
     }
@@ -714,18 +732,15 @@
     const scored = pool.map((song) => {
       let score = 0;
 
-      // 1. Genre match (up to +32; primary Q2 genre outweighs secondary vibe hints)
       const gWeight = profile.genres.get(song.genre) || 0;
       if (gWeight > 0) score += Math.min(32, 10 + gWeight * 9);
 
-      // 2. Mood overlap (up to +24)
       let moodHits = 0;
       for (const m of song.moods) {
         moodHits += profile.moods.get(m) || 0;
       }
       score += Math.min(24, moodHits * 6.5);
 
-      // 3. Era / decade match (+15 if matched, small bonus if adjacent)
       if (profile.decades.size > 0 && profile.decades.size < 7) {
         if (profile.decades.has(song.decade)) {
           score += 15;
@@ -733,10 +748,9 @@
           score -= 4;
         }
       } else {
-        score += 7; // "Mix everything" gives even playing field
+        score += 7;
       }
 
-      // 4. Vocal difficulty & style (+22)
       const songDiffRank = diffOrder[song.vocal_difficulty] ?? 1;
       const diffGap = Math.abs(songDiffRank - prefDiffRank);
       if (diffGap === 0) {
@@ -744,30 +758,25 @@
       } else if (diffGap === 1) {
         score += 5;
       } else {
-        // Strongly avoid giving hard belters to "Easy Sing-Along" users
         score -= profile.preferredDiff === 'easy' ? 18 : 8;
       }
 
       const styleWeight = profile.styles.get(song.vocal_style) || 0;
       if (styleWeight > 0) score += Math.min(11, 7 + styleWeight * 3);
 
-      // 5. Stage format (Solo / Duet / Group) (+18)
       const fmtWeight = profile.formats.get(song.format) || 0;
       if (fmtWeight > 0) {
         score += answers.stage_mode?.id === 'mode_duet' && song.format === 'duet' ? 22 : 15;
       } else if (answers.stage_mode?.id === 'mode_duet' && song.format === 'group') {
-        score += 5; // Group anthems work well for pairs too
+        score += 5;
       }
 
-      // 6. Continuous attribute closeness (up to +18)
       let dist = 0;
       ['energy', 'danceability', 'sing_along', 'drama', 'nostalgia', 'humor'].forEach((k) => {
         dist += Math.abs((song[k] || 3) - profile.vec[k]);
       });
-      // Max dist ~ 24; lower dist = higher score
       score += Math.max(0, 18 - dist * 1.15);
 
-      // Small subtle jitter so fresh runs feel lively without hurting relevance
       score += Math.random() * 2.2;
 
       return { song, score };
@@ -775,8 +784,6 @@
 
     scored.sort((a, b) => b.score - a.score);
 
-    // Diversity pass: prevent repeating the same artist within a batch of 6,
-    // and when language === 'both', balance EN + HE in the top picks.
     const diversified = [];
     const remaining = [...scored];
     const recentArtists = [];
@@ -791,9 +798,8 @@
     };
 
     if (language === 'both') {
-      // Interleave top 18 with ~3 EN + ~3 HE per page of 6
       for (let page = 0; page < 4; page++) {
-        const pattern = ['en', 'he', 'en', 'he', 'en', 'he'];
+        const pattern = ['he', 'en', 'he', 'en', 'he', 'en'];
         for (const lang of pattern) {
           const picked =
             takeNext((x) => x.song.language === lang && !recentArtists.includes(x.song.artist)) ||
@@ -804,7 +810,6 @@
       }
     }
 
-    // Fill the rest with artist diversity
     while (remaining.length > 0 && diversified.length < 60) {
       const picked =
         takeNext((x) => !recentArtists.includes(x.song.artist)) ||
@@ -812,7 +817,6 @@
       if (picked) diversified.push(picked);
     }
 
-    // Compute clean 82%–99% match badges relative to top score
     const topScore = scored[0]?.score || 100;
     const floorScore = scored[Math.min(40, scored.length - 1)]?.score || 50;
     const span = Math.max(10, topScore - floorScore);
@@ -824,7 +828,6 @@
     });
   }
 
-  // Exposed for automated verification tests
   window.__wizKaraokeEngine = {
     QUESTIONS,
     scoreSongs,
@@ -837,7 +840,7 @@
     const q = QUESTIONS[state.currentQ];
     const pct = Math.round(((state.currentQ + 1) / QUESTIONS.length) * 100);
 
-    $('quiz-step-label').textContent = `Question ${state.currentQ + 1} of ${QUESTIONS.length}`;
+    $('quiz-step-label').textContent = `שאלה ${state.currentQ + 1} מתוך ${QUESTIONS.length}`;
     $('progress-fill').style.width = `${pct}%`;
     $('question-tag').textContent = q.tag;
     $('question-title').textContent = q.title;
@@ -845,7 +848,7 @@
 
     const stage = $('question-stage');
     stage.classList.remove('slide-in');
-    void stage.offsetWidth; // trigger reflow for slide animation
+    void stage.offsetWidth;
     stage.classList.add('slide-in');
 
     const grid = $('options-grid');
@@ -887,12 +890,12 @@
   function runVibeScan() {
     showScreen('scan');
     const log = $('scan-log');
-    const langLabel = state.language === 'both' ? 'EN + HE' : state.language.toUpperCase();
+    const langLabel = state.language === 'both' ? 'עברית + אנגלית' : state.language === 'he' ? 'עברית' : 'אנגלית';
     const lines = [
-      `> Initializing Wiz Code Vibe Scanner for ${state.playerName}...`,
-      `> Indexing ${SONGS.length} songs [${langLabel} catalog]...`,
-      `> Auditing vocal blast radius & chorus sing-along graph...`,
-      `> 0 critical cringe vulnerabilities found ✨`,
+      `> מאתחל סורק AI-SAST מוזיקלי עבור ${state.playerName}...`,
+      `> סורק ${SONGS.length} שירים [${langLabel}] (מהיר יותר מהמעלית בלנדמרק)...`,
+      `> בודק אם זה קומה -2 בלנדמרק או -3 ב-Wiz...`,
+      `> נמצאו 0 פגיעויות קרינג׳ קריטיות — הווייב שלך מאושר ✨`,
     ];
 
     log.innerHTML = '';
@@ -902,7 +905,7 @@
         div.className = `log-line${i === lines.length - 1 ? ' success' : ''}`;
         div.textContent = text;
         log.appendChild(div);
-      }, i * 310);
+      }, i * 320);
     });
 
     setTimeout(() => {
@@ -911,20 +914,20 @@
       state.pageOffset = 0;
       renderResults();
       showScreen('results');
-    }, 1450);
+    }, 1500);
   }
 
   // ---------------- RENDERING: RESULTS & SONG CARDS ----------------
   function formatDiffLabel(diff) {
-    if (diff === 'easy') return 'Easy';
-    if (diff === 'hard') return 'Power';
-    return 'Medium';
+    if (diff === 'easy') return 'קליל';
+    if (diff === 'hard') return 'ווקאל חזק';
+    return 'בינוני';
   }
 
   function formatStageLabel(fmt) {
-    if (fmt === 'duet') return '👯 Duet';
-    if (fmt === 'group') return '🌍 Group';
-    return '🎤 Solo';
+    if (fmt === 'duet') return '👯 דואט';
+    if (fmt === 'group') return '🌍 כולם שרים';
+    return '🎤 סולו';
   }
 
   function buildSongCard(song, matchPct, index) {
@@ -939,32 +942,30 @@
     card.innerHTML = `
       <div class="song-top-row">
         <div class="song-badges-left">
-          ${matchPct ? `<span class="match-pill">${matchPct}% Match</span>` : `<span class="match-pill">Catalog Pick</span>`}
-          <span class="lang-pill ${isHe ? 'he' : ''}">${isHe ? '🇮🇱 עברית' : '🇬🇧 EN'}</span>
+          ${matchPct ? `<span class="match-pill">${matchPct}% התאמה</span>` : `<span class="match-pill">בחירה מהקטלוג</span>`}
+          <span class="lang-pill ${isHe ? 'he' : ''}">${isHe ? '🇮🇱 עברית' : '🇬🇧 אנגלית'}</span>
         </div>
         <div class="pick-check" aria-hidden="true">${isSelected ? '✓' : ''}</div>
       </div>
 
-      <div class="song-title-block ${isHe ? 'rtl' : ''}">
+      <div class="song-title-block ${isHe ? 'rtl' : 'ltr'}">
         <div class="song-title">${escapeHtml(song.title)}</div>
         <div class="song-artist">${escapeHtml(song.artist)}</div>
-        ${isHe && song.transliteration ? `<div class="song-translit">${escapeHtml(song.transliteration)} • ${escapeHtml(song.artist_en)}</div>` : ''}
       </div>
 
       <p class="song-pitch">${escapeHtml(song.pitch)}</p>
 
       <div class="song-meta-row">
         <div class="meta-tags">
-          <span class="meta-chip">${escapeHtml(song.genre)}</span>
+          <span class="meta-chip">${escapeHtml(genreLabel(song.genre))}</span>
           <span class="meta-chip">${song.year}</span>
           <span class="meta-chip diff-${song.vocal_difficulty}">${formatDiffLabel(song.vocal_difficulty)}</span>
           <span class="meta-chip">${formatStageLabel(song.format)}</span>
         </div>
-        <a href="${escapeHtml(song.youtube_karaoke_url)}" target="_blank" rel="noopener" class="yt-link" title="Preview Karaoke on YouTube">▶ YT</a>
+        <a href="${escapeHtml(song.youtube_karaoke_url)}" target="_blank" rel="noopener" class="yt-link" title="צפייה בגרסת קריוקי ביוטיוב">▶ יוטיוב</a>
       </div>
     `;
 
-    // Prevent clicking YT link from toggling selection
     const yt = card.querySelector('.yt-link');
     yt.addEventListener('click', (e) => e.stopPropagation());
 
@@ -987,7 +988,6 @@
       grid.appendChild(buildSongCard(item.song, item.matchPct, idx));
     });
 
-    // Show any selected songs not currently visible in the 6 recommended cards
     const visibleIds = new Set(slice.map((x) => x.song.id));
     const wildcards = state.selectedIds.filter((id) => !visibleIds.has(id));
     const wildcardSec = $('wildcard-section');
@@ -1012,7 +1012,7 @@
       state.selectedIds.splice(idx, 1);
     } else {
       if (state.selectedIds.length >= MAX_PICKS) {
-        showToast(`Max ${MAX_PICKS} songs — uncheck one to swap!`);
+        showToast(`עד ${MAX_PICKS} שירים — בטלו סימון של שיר אחד כדי להחליף!`);
         return;
       }
       state.selectedIds.push(songId);
@@ -1030,22 +1030,22 @@
     btn.disabled = count === 0;
 
     if (count === 0) {
-      $('dock-text').textContent = 'Pick 1–3 songs to continue';
+      $('dock-text').textContent = 'בחרו 1–3 שירים כדי להמשיך';
     } else {
       const names = state.selectedIds.map((id) => SONGS_BY_ID.get(id)?.title).filter(Boolean);
       $('dock-text').textContent = names.join(' • ');
     }
-    $('browse-selected-info').textContent = `${count} / ${MAX_PICKS} songs selected`;
+    $('browse-selected-info').textContent = `נבחרו ${count} / ${MAX_PICKS} שירים`;
   }
 
   // ---------------- LOCKED-IN PASS & SHARING ----------------
   function buildShareMessage() {
     const picks = state.selectedIds.map((id) => SONGS_BY_ID.get(id)).filter(Boolean);
     const lines = [
-      `🎤 *Wiz Code Karaoke Picks — ${state.playerName}*`,
-      `${state.persona.emoji} Persona: ${state.persona.name}`,
+      `🎤 *בחירות הקריוקי של ${state.playerName} — Wiz Code*`,
+      `${state.persona.emoji} פרסונה: ${state.persona.name}`,
       '',
-      ...picks.map((s, i) => `${i + 1}. ${s.title} — ${s.artist} (${s.language === 'he' ? 'HE' : 'EN'}, ${s.genre})`),
+      ...picks.map((s, i) => `${i + 1}. ${s.title} — ${s.artist} (${s.language === 'he' ? 'עברית' : 'אנגלית'}, ${genreLabel(s.genre)})`),
       '',
       `[WC-PICKS::${state.playerName}|${picks.map((s) => s.id).join(',')}]`,
     ];
@@ -1064,11 +1064,11 @@
       const li = document.createElement('li');
       li.className = 'pass-pick-item';
       li.innerHTML = `
-        <div ${s.language === 'he' ? 'dir="rtl"' : ''}>
+        <div ${s.language === 'en' ? 'dir="ltr" style="text-align:right"' : ''}>
           <div class="pass-pick-title">${escapeHtml(s.title)}</div>
-          <div class="pass-pick-artist">${escapeHtml(s.artist)} • ${escapeHtml(s.genre)} (${s.year})</div>
+          <div class="pass-pick-artist" dir="rtl">${escapeHtml(s.artist)} • ${escapeHtml(genreLabel(s.genre))} (${s.year})</div>
         </div>
-        <a href="${escapeHtml(s.youtube_karaoke_url)}" target="_blank" rel="noopener" class="pass-pick-yt">▶ Karaoke</a>
+        <a href="${escapeHtml(s.youtube_karaoke_url)}" target="_blank" rel="noopener" class="pass-pick-yt">▶ קריוקי</a>
       `;
       list.appendChild(li);
     });
@@ -1080,12 +1080,14 @@
 
   // ---------------- BROWSE ALL 287 SONGS MODAL ----------------
   function initBrowseFilters() {
-    const genres = [...new Set(SONGS.map((s) => s.genre))].sort();
+    const genres = [...new Set(SONGS.map((s) => s.genre))].sort((a, b) =>
+      genreLabel(a).localeCompare(genreLabel(b), 'he')
+    );
     const sel = $('filter-genre');
     genres.forEach((g) => {
       const opt = document.createElement('option');
       opt.value = g;
-      opt.textContent = g;
+      opt.textContent = genreLabel(g);
       sel.appendChild(opt);
     });
     $('browse-total').textContent = SONGS.length;
@@ -1106,18 +1108,18 @@
       if (diff !== 'all' && s.vocal_difficulty !== diff) return false;
       if (fmt !== 'all' && s.format !== fmt) return false;
       if (q) {
-        const hay = `${s.title} ${s.artist} ${s.transliteration} ${s.artist_en} ${s.genre} ${s.subgenre} ${s.decade} ${s.moods.join(' ')}`.toLowerCase();
+        const hay = `${s.title} ${s.artist} ${s.transliteration} ${s.artist_en} ${s.genre} ${genreLabel(s.genre)} ${s.subgenre} ${s.decade} ${s.moods.join(' ')}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
 
-    $('browse-count-bar').textContent = `Showing ${matches.length} of ${SONGS.length} songs`;
+    $('browse-count-bar').textContent = `מציג ${matches.length} מתוך ${SONGS.length} שירים`;
     const list = $('browse-list');
     list.innerHTML = '';
 
     if (matches.length === 0) {
-      list.innerHTML = '<div style="padding:24px;text-align:center;color:#64748b;">No songs match that filter. Try clearing your search!</div>';
+      list.innerHTML = '<div style="padding:24px;text-align:center;color:#64748b;">לא נמצאו שירים בסינון הזה — נסו לנקות את החיפוש!</div>';
       return;
     }
 
@@ -1128,10 +1130,10 @@
       const row = document.createElement('div');
       row.className = `browse-row${isSelected ? ' selected' : ''}`;
       row.innerHTML = `
-        <div class="browse-row-main" ${isHe ? 'dir="rtl"' : ''}>
+        <div class="browse-row-main">
           <div class="browse-row-title">${escapeHtml(s.title)} — <span style="font-weight:500;color:#475569">${escapeHtml(s.artist)}</span></div>
-          <div class="browse-row-meta" dir="ltr">
-            ${isHe ? '🇮🇱 HE' : '🇬🇧 EN'} • ${escapeHtml(s.genre)} • ${s.year} • ${formatDiffLabel(s.vocal_difficulty)} • ${formatStageLabel(s.format)}${s.transliteration ? ` • ${escapeHtml(s.transliteration)}` : ''}
+          <div class="browse-row-meta">
+            ${isHe ? '🇮🇱 עברית' : '🇬🇧 אנגלית'} • ${escapeHtml(genreLabel(s.genre))} • ${s.year} • ${formatDiffLabel(s.vocal_difficulty)} • ${formatStageLabel(s.format)}
           </div>
         </div>
         <div class="pick-check" aria-hidden="true">${isSelected ? '✓' : ''}</div>
@@ -1143,12 +1145,11 @@
     updateDock();
   }
 
-  // ---------------- HOST PLAYLIST COMPILER (ZERO BACKEND) ----------------
+  // ---------------- HOST PLAYLIST COMPILER (PASTE FALLBACK) ----------------
   function parseHostMessages(rawText) {
     const entries = [];
     const seenPairs = new Set();
 
-    // Strategy 1: Structured [WC-PICKS::Name|en-001,he-002] tags
     const tagRe = /\[?WC-PICKS::([^|\]]+)\|([a-z0-9,\-\s]+)\]?/gi;
     let m;
     while ((m = tagRe.exec(rawText)) !== null) {
@@ -1164,14 +1165,13 @@
       }
     }
 
-    // Strategy 2: Fallback parser for manually typed / edited blocks without tag
     if (entries.length === 0 && rawText.trim()) {
-      let currentSinger = 'Guest';
+      let currentSinger = 'אורח/ת';
       const lines = rawText.split(/\r?\n/);
       for (const line of lines) {
-        const nameMatch = line.match(/Wiz Code Karaoke Picks\s*[—–-]\s*([^*]+)\*?/i);
+        const nameMatch = line.match(/(?:Wiz Code Karaoke Picks\s*[—–-]\s*([^*]+)|בחירות הקריוקי של\s+([^—–\-*]+))/i);
         if (nameMatch) {
-          currentSinger = nameMatch[1].trim();
+          currentSinger = (nameMatch[1] || nameMatch[2] || '').trim();
           continue;
         }
         const itemMatch = line.match(/^\s*\d+[.)]\s*(.+?)\s*[—–-]\s*(.+?)(?:\s*\([^)]*\))?\s*$/);
@@ -1199,7 +1199,7 @@
     const container = $('host-results');
     if (rows.length === 0) {
       container.classList.add('hidden');
-      showToast('No picks detected — paste messages containing WC-PICKS tags or song lines.');
+      showToast('לא זוהו בחירות — הדביקו הודעות עם תגיות WC-PICKS או שורות שירים.');
       return;
     }
 
@@ -1213,9 +1213,9 @@
     const heCount = rows.filter((r) => r.song.language === 'he').length;
 
     $('host-stats').innerHTML = `
-      <span class="stat-pill">👥 ${singers.size} Singers</span>
-      <span class="stat-pill">🎵 ${rows.length} Total Picks</span>
-      <span class="stat-pill">🇬🇧 ${enCount} EN / 🇮🇱 ${heCount} HE</span>
+      <span class="stat-pill">👥 ${singers.size} וויזרדים</span>
+      <span class="stat-pill">🎵 ${rows.length} שירים</span>
+      <span class="stat-pill">🇮🇱 ${heCount} עברית / 🇬🇧 ${enCount} אנגלית</span>
     `;
 
     const dupeBox = $('host-dupes');
@@ -1223,10 +1223,10 @@
       dupeBox.classList.remove('hidden');
       const items = dupes.map(([id, c]) => {
         const s = SONGS_BY_ID.get(id);
-        const who = rows.filter((r) => r.song.id === id).map((r) => r.singer).join(' & ');
+        const who = rows.filter((r) => r.song.id === id).map((r) => r.singer).join(' ו-');
         return `<strong>${escapeHtml(s.title)}</strong> (${c}× — ${escapeHtml(who)})`;
       });
-      dupeBox.innerHTML = `👯 <strong>Duplicate Picks (Duet Opportunity!):</strong> ${items.join(' • ')}`;
+      dupeBox.innerHTML = `👯 <strong>בחירות כפולות (הזדמנות לדואט!):</strong> ${items.join(' • ')}`;
     } else {
       dupeBox.classList.add('hidden');
     }
@@ -1239,14 +1239,14 @@
       tr.innerHTML = `
         <td>${idx + 1}</td>
         <td><strong>${escapeHtml(r.singer)}</strong></td>
-        <td ${r.song.language === 'he' ? 'dir="rtl"' : ''}>
-          ${escapeHtml(r.song.title)}${isDupe ? '<span class="dupe-badge" dir="ltr">DUET?</span>' : ''}
+        <td ${r.song.language === 'en' ? 'dir="ltr" style="text-align:right"' : ''}>
+          ${escapeHtml(r.song.title)}${isDupe ? '<span class="dupe-badge" dir="rtl">דואט?</span>' : ''}
         </td>
-        <td ${r.song.language === 'he' ? 'dir="rtl"' : ''}>${escapeHtml(r.song.artist)}</td>
-        <td>${r.song.language === 'he' ? '🇮🇱 HE' : '🇬🇧 EN'}</td>
-        <td>${escapeHtml(r.song.genre)}</td>
-        <td>${formatDiffLabel(r.song.vocal_difficulty)} • ${r.song.format}</td>
-        <td><a href="${escapeHtml(r.song.youtube_karaoke_url)}" target="_blank" rel="noopener" class="yt-link">▶ YouTube</a></td>
+        <td ${r.song.language === 'en' ? 'dir="ltr" style="text-align:right"' : ''}>${escapeHtml(r.song.artist)}</td>
+        <td>${r.song.language === 'he' ? '🇮🇱 עברית' : '🇬🇧 אנגלית'}</td>
+        <td>${escapeHtml(genreLabel(r.song.genre))}</td>
+        <td>${formatDiffLabel(r.song.vocal_difficulty)} • ${formatStageLabel(r.song.format)}</td>
+        <td><a href="${escapeHtml(r.song.youtube_karaoke_url)}" target="_blank" rel="noopener" class="yt-link">▶ יוטיוב</a></td>
       `;
       tbody.appendChild(tr);
     });
@@ -1273,24 +1273,24 @@
   function exportPlaylistCsv(rowsToExport) {
     const rows = rowsToExport || state.compiledRows;
     if (!rows.length) return;
-    const header = ['Order', 'Singer', 'Song Title', 'Artist', 'Transliteration', 'Language', 'Year', 'Genre', 'Difficulty', 'Format', 'YouTube Karaoke URL'];
+    const header = ['סדר', 'זמר/ת', 'שם שיר', 'אמן', 'תעתיק', 'שפה', 'שנה', 'ז׳אנר', 'קושי', 'פורמט', 'קישור קריוקי ביוטיוב'];
     const lines = [header.map(csvCell).join(',')];
     rows.forEach((r, idx) => {
       const s = r.song;
       lines.push([
         idx + 1, r.singer, s.title, s.artist, s.transliteration,
-        s.language.toUpperCase(), s.year, s.genre, s.vocal_difficulty, s.format, s.youtube_karaoke_url,
+        s.language === 'he' ? 'עברית' : 'אנגלית', s.year, genreLabel(s.genre),
+        formatDiffLabel(s.vocal_difficulty), s.format, s.youtube_karaoke_url,
       ].map(csvCell).join(','));
     });
-    // Add UTF-8 BOM for clean Hebrew rendering in Excel
     downloadFile('wiz-code-karaoke-playlist.csv', '\uFEFF' + lines.join('\r\n'), 'text/csv;charset=utf-8');
-    showToast('Playlist CSV downloaded!');
+    showToast('קובץ הפלייליסט (CSV) ירד למחשב!');
   }
 
   async function copyLineupText(rows) {
     if (!rows.length) return;
     const text = [
-      '🎤 Wiz Code Karaoke Night — Master Lineup',
+      '🎤 ערב הקריוקי של Wiz Code — ליינאפ מלא',
       '',
       ...rows.map((r, i) => `${i + 1}. ${r.singer}: ${r.song.title} — ${r.song.artist} (${r.song.youtube_karaoke_url})`),
     ].join('\n');
@@ -1304,7 +1304,7 @@
       document.execCommand('copy');
       ta.remove();
     }
-    showToast('Master lineup copied to clipboard!');
+    showToast('הרשימה הועתקה ללוח!');
   }
 
   function exportFullCatalogCsv() {
@@ -1318,13 +1318,13 @@
     SONGS.forEach((s) => {
       lines.push([
         s.id, s.title, s.artist, s.transliteration, s.artist_en, s.language,
-        s.year, s.decade, s.genre, s.subgenre, s.bpm, s.tempo,
+        s.year, s.decade, genreLabel(s.genre), s.subgenre, s.bpm, s.tempo,
         s.energy, s.danceability, s.sing_along, s.drama, s.nostalgia, s.humor,
         s.vocal_difficulty, s.vocal_style, s.format, (s.moods || []).join(', '), s.pitch, s.youtube_karaoke_url,
       ].map(csvCell).join(','));
     });
     downloadFile('wiz-code-karaoke-songs-catalog.csv', '\uFEFF' + lines.join('\r\n'), 'text/csv;charset=utf-8');
-    showToast(`Exported all ${SONGS.length} songs to CSV!`);
+    showToast(`יוצאו כל ${SONGS.length} השירים ל-CSV!`);
   }
 
   // ---------------- EVENT WIRING ----------------
@@ -1332,7 +1332,6 @@
     createSparkles();
     initBrowseFilters();
 
-    // Language toggle buttons
     document.querySelectorAll('.lang-option').forEach((btn) => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.lang-option').forEach((b) => {
@@ -1345,12 +1344,11 @@
       });
     });
 
-    // Welcome form submit
     $('welcome-form').addEventListener('submit', (e) => {
       e.preventDefault();
       const name = $('player-name').value.trim();
       if (!name) {
-        $('name-error').textContent = 'Enter your name so we know whose song picks these are!';
+        $('name-error').textContent = 'תכתבו איך קוראים לכם כדי שנדע למי שייכים השירים!';
         $('player-name').focus();
         return;
       }
@@ -1359,11 +1357,11 @@
       state.currentQ = 0;
       state.answers = {};
       state.selectedIds = [];
+      state.submissionId = null;
       renderQuestion();
       showScreen('quiz');
     });
 
-    // Quiz back button
     $('btn-back').addEventListener('click', () => {
       if (state.currentQ > 0) {
         state.currentQ--;
@@ -1373,17 +1371,15 @@
       }
     });
 
-    // Next 6 matches button
     $('btn-more-matches').addEventListener('click', () => {
       state.pageOffset += 6;
       if (state.pageOffset >= Math.min(36, state.rankedSongs.length)) {
         state.pageOffset = 0;
-        showToast('Back to your top matches!');
+        showToast('חזרנו להתאמות הכי חזקות שלך!');
       }
       renderResults();
     });
 
-    // Browse modal open
     $('btn-open-browse').addEventListener('click', () => {
       $('modal-browse').classList.remove('hidden');
       renderBrowseList();
@@ -1395,7 +1391,6 @@
       $(id).addEventListener('change', renderBrowseList);
     });
 
-    // Lock in picks
     $('btn-lock-in').addEventListener('click', () => {
       if (state.selectedIds.length === 0) return;
       renderDoneScreen();
@@ -1404,25 +1399,22 @@
       saveSubmissionToBackend();
     });
 
-    // Copy for Slack / Teams
     $('btn-copy-slack').addEventListener('click', async () => {
       const msg = buildShareMessage();
       try {
         await navigator.clipboard.writeText(msg);
-        showToast('Copied! Paste it right into Slack or WhatsApp ✨');
+        showToast('הועתק! אפשר להדביק ישר בסלאק או בוואטסאפ ✨');
       } catch {
-        // Fallback for file:// environments without clipboard API permission
         const ta = document.createElement('textarea');
         ta.value = msg;
         document.body.appendChild(ta);
         ta.select();
         document.execCommand('copy');
         ta.remove();
-        showToast('Copied! Paste it right into Slack or WhatsApp ✨');
+        showToast('הועתק! אפשר להדביק ישר בסלאק או בוואטסאפ ✨');
       }
     });
 
-    // Edit picks / Retake / New player
     $('btn-edit-picks').addEventListener('click', () => showScreen('results'));
     $('btn-retake').addEventListener('click', () => {
       state.currentQ = 0;
@@ -1439,7 +1431,6 @@
       showScreen('welcome');
     });
 
-    // Host modal
     const openHostModal = () => {
       $('modal-host').classList.remove('hidden');
       loadLiveSubmissions();
@@ -1465,7 +1456,7 @@
 
     $('btn-live-refresh').addEventListener('click', () => {
       loadLiveSubmissions();
-      showToast('Refreshed saved replies');
+      showToast('הרשימה רועננה');
     });
     $('btn-live-export-csv').addEventListener('click', () => exportPlaylistCsv(state.liveRows));
     $('btn-live-copy-lineup').addEventListener('click', () => copyLineupText(state.liveRows));
@@ -1492,20 +1483,20 @@
       const s4 = findByTitle('Dancing Queen');
       const s5 = findByTitle('תל אביב');
       $('host-paste-box').value = [
-        '🎤 *Wiz Code Karaoke Picks — Maya*',
-        `1. ${s1.title} — ${s1.artist} (EN, ${s1.genre})`,
-        `2. ${s2.title} — ${s2.artist} (HE, ${s2.genre})`,
-        `[WC-PICKS::Maya|${s1.id},${s2.id}]`,
+        '🎤 *בחירות הקריוקי של מאיה — Wiz Code*',
+        `1. ${s1.title} — ${s1.artist}`,
+        `2. ${s2.title} — ${s2.artist}`,
+        `[WC-PICKS::מאיה|${s1.id},${s2.id}]`,
         '',
-        '🎤 *Wiz Code Karaoke Picks — Dan*',
-        `1. ${s3.title} — ${s3.artist} (EN, ${s3.genre})`,
-        `2. ${s2.title} — ${s2.artist} (HE, ${s2.genre})`,
-        `[WC-PICKS::Dan|${s3.id},${s2.id}]`,
+        '🎤 *בחירות הקריוקי של דן — Wiz Code*',
+        `1. ${s3.title} — ${s3.artist}`,
+        `2. ${s2.title} — ${s2.artist}`,
+        `[WC-PICKS::דן|${s3.id},${s2.id}]`,
         '',
-        '🎤 *Wiz Code Karaoke Picks — Noa*',
-        `1. ${s4.title} — ${s4.artist} (EN, ${s4.genre})`,
-        `2. ${s5.title} — ${s5.artist} (HE, ${s5.genre})`,
-        `[WC-PICKS::Noa|${s4.id},${s5.id}]`,
+        '🎤 *בחירות הקריוקי של נועה — Wiz Code*',
+        `1. ${s4.title} — ${s4.artist}`,
+        `2. ${s5.title} — ${s5.artist}`,
+        `[WC-PICKS::נועה|${s4.id},${s5.id}]`,
       ].join('\n');
       const rows = parseHostMessages($('host-paste-box').value);
       renderHostCompiled(rows);
@@ -1523,10 +1514,9 @@
     $('btn-export-catalog-csv').addEventListener('click', exportFullCatalogCsv);
     $('btn-export-catalog-json').addEventListener('click', () => {
       downloadFile('wiz-code-karaoke-songs-catalog.json', JSON.stringify(SONGS, null, 2), 'application/json;charset=utf-8');
-      showToast(`Exported all ${SONGS.length} songs to JSON!`);
+      showToast(`יוצאו כל ${SONGS.length} השירים ל-JSON!`);
     });
 
-    // Modal close buttons & backdrop clicks
     document.querySelectorAll('[data-close]').forEach((btn) => {
       btn.addEventListener('click', () => $(btn.dataset.close).classList.add('hidden'));
     });
@@ -1543,11 +1533,9 @@
       }
     });
 
-    // Optional URL trigger: ?host=1 opens Host Playlist Builder automatically
     if (new URLSearchParams(window.location.search).get('host') === '1') {
       openHostModal();
     }
-    // Pre-fetch api-config.json in background so Save is instant
     resolveApiBase();
   }
 

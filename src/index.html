@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="he" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Wiz Code Karaoke Night — Vibe Scanner & Song Finder</title>
-  <meta name="description" content="Take the 60-second Wiz Code music quiz and get personalized English & Hebrew karaoke song picks." />
+  <title>Wiz Code // ערב קריוקי — סורק הווייבים לוויזרדים</title>
+  <meta name="description" content="ענו על 6 שאלות קצרות ומצחיקות וקבלו המלצות אישיות לשירי קריוקי בעברית ובאנגלית לערב של Wiz Code." />
   <!-- INLINE_CSS_PLACEHOLDER -->
 </head>
 <body>
@@ -40,11 +40,11 @@
           </svg>
         </div>
         <div class="brand-text">
-          <span class="brand-title">Wiz Code <span class="brand-slash">//</span> Karaoke Night</span>
-          <span class="brand-sub">Shift-Left Your Vocal Chords</span>
+          <span class="brand-title"><span dir="ltr">Wiz Code</span> <span class="brand-slash">//</span> ערב קריוקי</span>
+          <span class="brand-sub">סריקת AI-SAST למיתרי הקול 🪄</span>
         </div>
       </div>
-      <div class="eq-badge" aria-hidden="true" title="Live Karaoke Vibe">
+      <div class="eq-badge" aria-hidden="true" title="וייב קריוקי חי">
         <span class="eq-bar"></span>
         <span class="eq-bar"></span>
         <span class="eq-bar"></span>
@@ -58,24 +58,24 @@
       <section class="screen active" id="screen-welcome" aria-labelledby="welcome-heading">
         <div class="hero-pill">
           <span class="spark-dot"></span>
-          <span><strong id="catalog-count-pill">287</strong> English &amp; Hebrew Hits • 60 Seconds</span>
+          <span><strong id="catalog-count-pill">287</strong> להיטים בעברית ובאנגלית • 60 שניות</span>
         </div>
 
         <h1 id="welcome-heading" class="hero-title">
-          Find Your Ultimate <span class="text-gradient">Karaoke Song</span>
+          היי וויזרדים! בואו נמצא את <span class="text-gradient">שיר הקריוקי שלכם</span>
         </h1>
         <p class="hero-subtitle">
-          Answer 6 quick, slightly ridiculous questions about your music vibe. Our Wiz Code Vibe Scanner will match you with songs you'll actually crush on stage.
+          ענו על 6 שאלות קצרות (וקצת מוגזמות) על הווייב המוזיקלי שלכם. סורק הווייבים של Wiz Code יתאים לכם שירים שתעיפו איתם את החדר — ויישמור אותם אוטומטית לפלייליסט של הערב.
         </p>
 
         <form id="welcome-form" class="welcome-form" novalidate>
           <div class="field-group">
-            <label for="player-name" class="field-label">Your Name</label>
+            <label for="player-name" class="field-label">איך קוראים לך?</label>
             <input
               type="text"
               id="player-name"
               class="text-input"
-              placeholder="e.g. Maya, Dan, Alex..."
+              placeholder="למשל מאיה, דן, נועה..."
               maxlength="40"
               autocomplete="given-name"
               required
@@ -84,44 +84,44 @@
           </div>
 
           <div class="field-group">
-            <span class="field-label">Song Language Preference</span>
-            <div class="lang-toggle" role="radiogroup" aria-label="Song language preference">
+            <span class="field-label">באיזו שפה בא לך לשיר?</span>
+            <div class="lang-toggle" role="radiogroup" aria-label="בחירת שפת שירים">
               <button type="button" class="lang-option active" data-lang="both" aria-pressed="true">
-                <span class="lang-flag">🇬🇧 🇮🇱</span>
-                <span class="lang-name">Both</span>
-                <span class="lang-meta">Best mix</span>
-              </button>
-              <button type="button" class="lang-option" data-lang="en" aria-pressed="false">
-                <span class="lang-flag">🇬🇧</span>
-                <span class="lang-name">English</span>
-                <span class="lang-meta">Global hits</span>
+                <span class="lang-flag">🇮🇱 🇬🇧</span>
+                <span class="lang-name">שניהם</span>
+                <span class="lang-meta">המיקס המושלם</span>
               </button>
               <button type="button" class="lang-option" data-lang="he" aria-pressed="false">
                 <span class="lang-flag">🇮🇱</span>
                 <span class="lang-name">עברית</span>
-                <span class="lang-meta">Israeli hits</span>
+                <span class="lang-meta">להיטים ישראליים</span>
+              </button>
+              <button type="button" class="lang-option" data-lang="en" aria-pressed="false">
+                <span class="lang-flag">🇬🇧</span>
+                <span class="lang-name">אנגלית</span>
+                <span class="lang-meta">קלאסיקות וחו״ל</span>
               </button>
             </div>
           </div>
 
           <button type="submit" class="btn btn-primary btn-lg btn-block" id="btn-start">
-            <span>Run Vibe Scan</span>
+            <span>יאללה, תסרקו אותי</span>
             <span class="btn-icon">✨</span>
           </button>
         </form>
 
         <div class="welcome-perks">
-          <div class="perk"><span>🎯</span> Smart match scoring</div>
-          <div class="perk"><span>👯</span> Solo, duet &amp; crowd picks</div>
-          <div class="perk"><span>⚡</span> Instant Slack / WhatsApp share</div>
+          <div class="perk"><span>🎯</span> התאמה חכמה לווייב</div>
+          <div class="perk"><span>👯</span> סולו, דואט או כל הביונדינג</div>
+          <div class="perk"><span>✅</span> נשמר אוטומטית לפלייליסט</div>
         </div>
       </section>
 
       <!-- SCREEN 2: QUIZ -->
       <section class="screen" id="screen-quiz" aria-live="polite">
         <div class="quiz-top">
-          <button type="button" class="btn-ghost-sm" id="btn-back">← Back</button>
-          <div class="quiz-step-label" id="quiz-step-label">Question 1 of 6</div>
+          <button type="button" class="btn-ghost-sm" id="btn-back">חזרה →</button>
+          <div class="quiz-step-label" id="quiz-step-label">שאלה 1 מתוך 6</div>
         </div>
 
         <div class="progress-track" aria-hidden="true">
@@ -131,7 +131,7 @@
         </div>
 
         <div class="question-stage" id="question-stage">
-          <div class="question-tag" id="question-tag">MIC READINESS</div>
+          <div class="question-tag" id="question-tag">01 // מוכנות למיקרופון</div>
           <h2 class="question-title" id="question-title"></h2>
           <p class="question-hint" id="question-hint"></p>
           <div class="options-grid" id="options-grid"></div>
@@ -145,11 +145,11 @@
             <div class="scan-ring-inner"></div>
             <div class="scan-mic">🎤</div>
           </div>
-          <h2 class="scan-title">Scanning Your Musical DNA…</h2>
+          <h2 class="scan-title">סורק את ה-DNA המוזיקלי שלך…</h2>
           <div class="scan-terminal">
             <div class="terminal-dots"><span></span><span></span><span></span></div>
             <div class="terminal-body" id="scan-log">
-              <div class="log-line">&gt; Initializing Wiz Code Vibe Scanner v2.6...</div>
+              <div class="log-line">&gt; מאתחל סורק AI-SAST מוזיקלי...</div>
             </div>
           </div>
         </div>
@@ -160,7 +160,7 @@
         <div class="persona-banner" id="persona-banner">
           <div class="persona-emoji" id="persona-emoji">🎸</div>
           <div class="persona-info">
-            <div class="persona-kicker" id="persona-kicker">YOUR WIZ CODE KARAOKE PERSONA</div>
+            <div class="persona-kicker" id="persona-kicker">פרסונת הקריוקי שלך ב-WIZ CODE</div>
             <h2 class="persona-name" id="persona-name"></h2>
             <p class="persona-desc" id="persona-desc"></p>
           </div>
@@ -168,15 +168,15 @@
 
         <div class="results-header">
           <div>
-            <h3 class="section-title">Top Song Matches for <span id="results-player-name"></span></h3>
-            <p class="section-sub">Tap <strong>1 to 3 songs</strong> you'd love to sing so we can build the team playlist.</p>
+            <h3 class="section-title">ההתאמות הכי חזקות עבור <span id="results-player-name"></span></h3>
+            <p class="section-sub">סמנו <strong>1 עד 3 שירים</strong> שבא לכם לשיר — נשמור אותם לפלייליסט של הערב.</p>
           </div>
           <div class="results-actions-inline">
             <button type="button" class="btn btn-secondary btn-sm" id="btn-more-matches">
-              🔄 Next 6 Matches
+              🔄 עוד 6 התאמות
             </button>
             <button type="button" class="btn btn-outline btn-sm" id="btn-open-browse">
-              🔍 Browse All Songs
+              🔍 חיפוש בכל השירים
             </button>
           </div>
         </div>
@@ -185,19 +185,19 @@
 
         <!-- Wildcard picks added from Browse modal -->
         <div class="wildcard-section hidden" id="wildcard-section">
-          <div class="wildcard-label">✨ Added from Full Catalog</div>
+          <div class="wildcard-label">✨ נוספו מהקטלוג המלא</div>
           <div class="songs-grid" id="wildcard-grid"></div>
         </div>
 
         <div class="results-footer-links">
-          <button type="button" class="btn-link" id="btn-retake">↺ Retake Quiz</button>
+          <button type="button" class="btn-link" id="btn-retake">↺ לעשות את השאלון מחדש</button>
         </div>
       </section>
 
       <!-- SCREEN 5: LOCKED-IN PASS & SHARE -->
       <section class="screen" id="screen-done">
         <div class="pass-card">
-          <div class="pass-ribbon">WIZ CODE KARAOKE PASS</div>
+          <div class="pass-ribbon">כרטיס כניסה לבמה // WIZ CODE KARAOKE</div>
           <div class="pass-header">
             <div class="pass-avatar" id="done-emoji">🎤</div>
             <div>
@@ -208,35 +208,35 @@
 
           <div class="pass-divider"></div>
 
-          <div class="pass-picks-label">LOCKED-IN SONG PICKS</div>
+          <div class="pass-picks-label">השירים שננעלו לערב</div>
           <ul class="pass-picks-list" id="done-picks-list"></ul>
 
           <div class="save-status-pill" id="save-status-pill">
-            ⏳ Saving your picks to the Wiz Code playlist…
+            ⏳ שומר את הבחירות שלך לפלייליסט של Wiz Code…
           </div>
 
           <div class="pass-footer-note">
-            Your picks are sent automatically — feel free to flex them in Slack or WhatsApp too!
+            הבחירות נשמרות אוטומטית — ומוזמנים גם להרים איתן בקבוצת ״סיבה למסיבה״ או בסלאק!
           </div>
         </div>
 
         <div class="share-actions">
           <button type="button" class="btn btn-primary btn-lg btn-block" id="btn-copy-slack">
-            📋 Copy Picks for Slack / Teams
+            📋 העתקה לסלאק / וואטסאפ
           </button>
           <a href="#" target="_blank" rel="noopener" class="btn btn-whatsapp btn-lg btn-block" id="btn-share-wa">
-            💬 Send Picks on WhatsApp
+            💬 שיתוף מהיר בוואטסאפ
           </a>
         </div>
 
         <div class="copy-preview-wrap">
-          <div class="copy-preview-label">Preview of what gets sent:</div>
+          <div class="copy-preview-label">תצוגה מקדימה של ההודעה:</div>
           <pre class="copy-preview" id="share-preview"></pre>
         </div>
 
         <div class="done-secondary-actions">
-          <button type="button" class="btn-link" id="btn-edit-picks">← Change My Songs</button>
-          <button type="button" class="btn-link" id="btn-new-player">✨ Start Over for Another Teammate</button>
+          <button type="button" class="btn-link" id="btn-edit-picks">→ לשנות את השירים שלי</button>
+          <button type="button" class="btn-link" id="btn-new-player">✨ להתחיל מחדש עבור וויזרד אחר</button>
         </div>
       </section>
     </main>
@@ -246,19 +246,19 @@
       <div class="dock-inner">
         <div class="dock-summary">
           <span class="dock-count" id="dock-count">0 / 3</span>
-          <span class="dock-text" id="dock-text">Pick 1–3 songs to continue</span>
+          <span class="dock-text" id="dock-text">בחרו 1–3 שירים כדי להמשיך</span>
         </div>
         <button type="button" class="btn btn-primary" id="btn-lock-in" disabled>
-          Lock In Picks 🎉
+          לנעול בחירות 🎉
         </button>
       </div>
     </div>
 
     <!-- Footer with Discreet Host Compiler Trigger -->
     <footer class="app-footer">
-      <span>Made with ✨ for <strong>Wiz Code</strong> Karaoke Night</span>
+      <span>נוצר ב-💙 עבור ערב הקריוקי של <strong>Wiz Code</strong></span>
       <span class="footer-sep">•</span>
-      <button type="button" class="footer-host-btn" id="btn-open-host">🎛️ Host Playlist Builder</button>
+      <button type="button" class="footer-host-btn" id="btn-open-host">🎛️ לוח מארגן ופלייליסט</button>
     </footer>
   </div>
 
@@ -267,10 +267,10 @@
     <div class="modal-panel modal-lg">
       <div class="modal-header">
         <div>
-          <h3 id="browse-title" class="modal-title">Full Song Catalog (<span id="browse-total">287</span>)</h3>
-          <p class="modal-sub">Search in English or עברית — tap any song to add to your picks (max 3).</p>
+          <h3 id="browse-title" class="modal-title">קטלוג השירים המלא (<span id="browse-total">287</span>)</h3>
+          <p class="modal-sub">חפשו בעברית או באנגלית — לחצו על שיר כדי להוסיף לבחירות שלכם (עד 3).</p>
         </div>
-        <button type="button" class="modal-close" data-close="modal-browse" aria-label="Close">✕</button>
+        <button type="button" class="modal-close" data-close="modal-browse" aria-label="סגירה">✕</button>
       </div>
 
       <div class="browse-controls">
@@ -278,28 +278,28 @@
           type="search"
           id="browse-search"
           class="text-input search-input"
-          placeholder="Search song, artist, genre (e.g. Queen, משינה, Omer Adam, disco)..."
+          placeholder="חיפוש לפי שם שיר, אמן או ז׳אנר (למשל משינה, Queen, עומר אדם, דיסקו)..."
         />
         <div class="browse-filters">
-          <select id="filter-lang" class="select-input" aria-label="Filter by language">
-            <option value="all">All Languages</option>
-            <option value="en">🇬🇧 English</option>
-            <option value="he">🇮🇱 עברית (Hebrew)</option>
+          <select id="filter-lang" class="select-input" aria-label="סינון לפי שפה">
+            <option value="all">כל השפות</option>
+            <option value="he">🇮🇱 עברית</option>
+            <option value="en">🇬🇧 אנגלית</option>
           </select>
-          <select id="filter-genre" class="select-input" aria-label="Filter by genre">
-            <option value="all">All Genres</option>
+          <select id="filter-genre" class="select-input" aria-label="סינון לפי ז׳אנר">
+            <option value="all">כל הז׳אנרים</option>
           </select>
-          <select id="filter-diff" class="select-input" aria-label="Filter by difficulty">
-            <option value="all">All Difficulties</option>
-            <option value="easy">Easy Sing-Along</option>
-            <option value="medium">Medium</option>
-            <option value="hard">Power / Hard</option>
+          <select id="filter-diff" class="select-input" aria-label="סינון לפי רמת קושי">
+            <option value="all">כל הרמות</option>
+            <option value="easy">קליל לשירה</option>
+            <option value="medium">בינוני</option>
+            <option value="hard">ווקאל עוצמתי</option>
           </select>
-          <select id="filter-format" class="select-input" aria-label="Filter by format">
-            <option value="all">Solo / Duet / Group</option>
-            <option value="solo">Solo</option>
-            <option value="duet">Duet</option>
-            <option value="group">Group Anthem</option>
+          <select id="filter-format" class="select-input" aria-label="סינון לפי פורמט">
+            <option value="all">סולו / דואט / קבוצה</option>
+            <option value="solo">סולו</option>
+            <option value="duet">דואט</option>
+            <option value="group">שירה קבוצתית</option>
           </select>
         </div>
       </div>
@@ -308,8 +308,8 @@
       <div class="browse-list" id="browse-list"></div>
 
       <div class="modal-footer">
-        <span class="modal-selected-info" id="browse-selected-info">0 / 3 songs selected</span>
-        <button type="button" class="btn btn-primary btn-sm" data-close="modal-browse">Done</button>
+        <span class="modal-selected-info" id="browse-selected-info">נבחרו 0 / 3 שירים</span>
+        <button type="button" class="btn btn-primary btn-sm" data-close="modal-browse">סיום</button>
       </div>
     </div>
   </div>
@@ -319,27 +319,27 @@
     <div class="modal-panel modal-xl">
       <div class="modal-header">
         <div>
-          <h3 id="host-title" class="modal-title">🎛️ Host Playlist Builder</h3>
-          <p class="modal-sub">View everyone's saved karaoke picks live, spot duet opportunities, and export your playlist CSV.</p>
+          <h3 id="host-title" class="modal-title">🎛️ לוח מארגן ופלייליסט</h3>
+          <p class="modal-sub">צפו בכל הבחירות שנשמרו בלייב, אתרו כפילויות לדואטים וייצאו את הפלייליסט ל-CSV.</p>
         </div>
-        <button type="button" class="modal-close" data-close="modal-host" aria-label="Close">✕</button>
+        <button type="button" class="modal-close" data-close="modal-host" aria-label="סגירה">✕</button>
       </div>
 
       <div class="host-tabs">
-        <button type="button" class="host-tab active" data-tab="live">📥 Saved Replies (Live)</button>
-        <button type="button" class="host-tab" data-tab="compile">📋 Paste Slack/WhatsApp</button>
-        <button type="button" class="host-tab" data-tab="catalog">📚 Export Full Catalog</button>
+        <button type="button" class="host-tab active" data-tab="live">📥 תשובות שמורות (חי)</button>
+        <button type="button" class="host-tab" data-tab="compile">📋 הדבקה מסלאק / וואטסאפ</button>
+        <button type="button" class="host-tab" data-tab="catalog">📚 ייצוא כל הקטלוג</button>
       </div>
 
       <!-- TAB 1: LIVE SAVED REPLIES -->
       <div class="host-pane active" id="host-pane-live">
-        <!-- Auth Prompt (shown only on public URL until unlocked) -->
+        <!-- Auth Prompt -->
         <div class="host-auth-box hidden" id="host-auth-box">
-          <h4>🔐 Enter Host Passcode</h4>
-          <p>Enter your Wiz Code Karaoke host passcode to view and manage saved teammate replies.</p>
+          <h4>🔐 הזנת קוד מארגן</h4>
+          <p>הזינו את קוד המארגן כדי לצפות בתשובות השמורות ולנהל את הפלייליסט.</p>
           <form id="host-auth-form" class="host-auth-row">
-            <input type="password" id="host-key-input" class="text-input" placeholder="Host passcode..." autocomplete="off" />
-            <button type="submit" class="btn btn-primary btn-sm">Unlock</button>
+            <input type="password" id="host-key-input" class="text-input" placeholder="קוד מארגן..." autocomplete="off" dir="ltr" />
+            <button type="submit" class="btn btn-primary btn-sm">כניסה</button>
           </form>
           <div class="field-error" id="host-auth-error"></div>
         </div>
@@ -347,28 +347,28 @@
         <!-- Live Content -->
         <div id="host-live-content">
           <div class="host-export-bar">
-            <button type="button" class="btn btn-secondary btn-sm" id="btn-live-refresh">🔄 Refresh</button>
-            <button type="button" class="btn btn-primary btn-sm" id="btn-live-export-csv" disabled>⬇️ Download Playlist CSV</button>
-            <button type="button" class="btn btn-outline btn-sm" id="btn-live-copy-lineup" disabled>📋 Copy Text Lineup</button>
-            <button type="button" class="btn btn-ghost-sm hidden" id="btn-host-logout">Lock</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-live-refresh">🔄 רענון</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-live-export-csv" disabled>⬇️ הורדת פלייליסט (CSV)</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-live-copy-lineup" disabled>📋 העתקת רשימה</button>
+            <button type="button" class="btn btn-ghost-sm hidden" id="btn-host-logout">נעילה</button>
           </div>
           <div class="host-stats" id="live-stats"></div>
           <div class="host-dupes hidden" id="live-dupes"></div>
           <div id="live-empty" class="host-empty hidden">
-            No saved replies yet! Once teammates complete the quiz and tap <strong>Lock In Picks</strong>, their songs will appear right here automatically.
+            עדיין אין תשובות שמורות! ברגע שהוויזרדים יסיימו את השאלון וילחצו <strong>לנעול בחירות</strong>, השירים שלהם יופיעו פה אוטומטית.
           </div>
           <div class="host-table-wrap hidden" id="live-table-wrap">
             <table class="host-table">
               <thead>
                 <tr>
                   <th>#</th>
-                  <th>Singer</th>
-                  <th>Song</th>
-                  <th>Artist</th>
-                  <th>Lang</th>
-                  <th>Genre</th>
-                  <th>Details</th>
-                  <th>Karaoke</th>
+                  <th>זמר/ת</th>
+                  <th>שיר</th>
+                  <th>אמן</th>
+                  <th>שפה</th>
+                  <th>ז׳אנר</th>
+                  <th>פרטים</th>
+                  <th>קריוקי</th>
                   <th></th>
                 </tr>
               </thead>
@@ -381,17 +381,17 @@
       <!-- TAB 2: PASTE COMPILE -->
       <div class="host-pane" id="host-pane-compile">
         <div class="host-input-wrap">
-          <label for="host-paste-box" class="field-label">Paste Slack / WhatsApp replies (as many teammates as you want):</label>
+          <label for="host-paste-box" class="field-label">הדביקו כאן הודעות מהוואטסאפ או מסלאק (גיבוי ידני):</label>
           <textarea
             id="host-paste-box"
             class="textarea-input"
             rows="6"
-            placeholder="Paste everyone's copied messages right here — even mixed with normal Slack timestamps or chat text! We'll auto-detect every teammate's name and picks."
+            placeholder="אפשר להדביק כאן הודעות של כמה וויזרדים ביחד — המערכת תזהה אוטומטית שמות ושירים."
           ></textarea>
           <div class="host-btn-row">
-            <button type="button" class="btn btn-primary btn-sm" id="btn-parse-picks">⚡ Compile Playlist</button>
-            <button type="button" class="btn btn-outline btn-sm" id="btn-load-sample">✨ Load Demo Example</button>
-            <button type="button" class="btn btn-ghost-sm" id="btn-clear-host">Clear</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-parse-picks">⚡ בניית פלייליסט</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-load-sample">✨ טעינת דוגמה</button>
+            <button type="button" class="btn btn-ghost-sm" id="btn-clear-host">ניקוי</button>
           </div>
         </div>
 
@@ -399,21 +399,21 @@
           <div class="host-stats" id="host-stats"></div>
           <div class="host-dupes hidden" id="host-dupes"></div>
           <div class="host-export-bar">
-            <button type="button" class="btn btn-primary btn-sm" id="btn-export-playlist-csv">⬇️ Download Playlist CSV</button>
-            <button type="button" class="btn btn-secondary btn-sm" id="btn-copy-lineup">📋 Copy Text Lineup</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-export-playlist-csv">⬇️ הורדת פלייליסט (CSV)</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-copy-lineup">📋 העתקת רשימה</button>
           </div>
           <div class="host-table-wrap">
             <table class="host-table">
               <thead>
                 <tr>
                   <th>#</th>
-                  <th>Singer</th>
-                  <th>Song</th>
-                  <th>Artist</th>
-                  <th>Lang</th>
-                  <th>Genre</th>
-                  <th>Details</th>
-                  <th>Karaoke</th>
+                  <th>זמר/ת</th>
+                  <th>שיר</th>
+                  <th>אמן</th>
+                  <th>שפה</th>
+                  <th>ז׳אנר</th>
+                  <th>פרטים</th>
+                  <th>קריוקי</th>
                 </tr>
               </thead>
               <tbody id="host-table-body"></tbody>
@@ -422,14 +422,14 @@
         </div>
       </div>
 
-      <!-- TAB 2: FULL CATALOG EXPORT -->
+      <!-- TAB 3: FULL CATALOG EXPORT -->
       <div class="host-pane" id="host-pane-catalog">
         <div class="catalog-export-box">
-          <h4>Full Song Database Export</h4>
-          <p>Download all <strong id="host-catalog-total">287</strong> English &amp; Hebrew songs with complete metadata (title, artist, transliteration, year, decade, genre, subgenre, BPM, energy, danceability, sing-along, drama, nostalgia, humor, difficulty, format, moods, pitch, and YouTube karaoke link).</p>
+          <h4>ייצוא מאגר השירים המלא</h4>
+          <p>הורידו את כל <strong id="host-catalog-total">287</strong> השירים בעברית ובאנגלית עם כל הפרטים (שם שיר, אמן, תעתיק, שנה, עשור, ז׳אנר, קצב, אנרגיה, קושי קולי, פורמט, תגיות, תיאור וקישור ליוטיוב קריוקי).</p>
           <div class="host-btn-row">
-            <button type="button" class="btn btn-primary btn-sm" id="btn-export-catalog-csv">⬇️ Download All Songs (CSV)</button>
-            <button type="button" class="btn btn-outline btn-sm" id="btn-export-catalog-json">⬇️ Download All Songs (JSON)</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-export-catalog-csv">⬇️ הורדת כל השירים (CSV)</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-export-catalog-json">⬇️ הורדת כל השירים (JSON)</button>
           </div>
         </div>
       </div>

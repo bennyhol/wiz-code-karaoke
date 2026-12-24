@@ -31,7 +31,7 @@
 
   --shadow-card: 0 24px 64px -16px rgba(2, 16, 48, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.08);
   --shadow-hover: 0 12px 28px -8px rgba(2, 84, 236, 0.22);
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-sans: 'Heebo', 'Rubik', 'Assistant', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
   --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
 }
 
@@ -567,7 +567,7 @@ html, body {
 
 .progress-spark {
   position: absolute;
-  right: -4px;
+  left: -4px;
   top: 50%;
   transform: translateY(-50%);
   width: 14px;
@@ -583,15 +583,13 @@ html, body {
 }
 
 @keyframes qSlideIn {
-  from { opacity: 0; transform: translateX(22px); }
+  from { opacity: 0; transform: translateX(-22px); }
   to { opacity: 1; transform: translateX(0); }
 }
 
 .question-tag {
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  font-size: 0.78rem;
+  font-weight: 800;
   color: var(--wiz-violet);
   margin-bottom: 8px;
 }
@@ -621,7 +619,7 @@ html, body {
   align-items: center;
   gap: 14px;
   width: 100%;
-  text-align: left;
+  text-align: right;
   padding: 15px 16px;
   border-radius: var(--radius-md);
   border: 1.5px solid var(--border);
@@ -731,11 +729,12 @@ html, body {
 }
 
 .scan-terminal {
-  max-width: 480px;
+  max-width: 500px;
   margin: 0 auto;
   background: #0b132b;
   border-radius: var(--radius-md);
-  text-align: left;
+  text-align: right;
+  direction: rtl;
   overflow: hidden;
   box-shadow: 0 12px 32px rgba(11, 19, 43, 0.28);
 }
@@ -808,9 +807,8 @@ html, body {
 }
 
 .persona-kicker {
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  letter-spacing: 0.08em;
+  font-size: 0.76rem;
+  font-weight: 700;
   color: #bae6fd;
   margin-bottom: 3px;
 }
@@ -965,6 +963,11 @@ html, body {
   text-align: right;
 }
 
+.song-title-block.ltr {
+  direction: ltr;
+  text-align: left;
+}
+
 .song-title {
   font-size: 1.03rem;
   font-weight: 800;
@@ -1117,9 +1120,8 @@ html, body {
 }
 
 .pass-ribbon {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.12em;
+  font-size: 0.78rem;
+  font-weight: 700;
   color: #7dd3fc;
   margin-bottom: 12px;
 }
@@ -1159,9 +1161,8 @@ html, body {
 }
 
 .pass-picks-label {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.1em;
+  font-size: 0.8rem;
+  font-weight: 700;
   color: #93c5fd;
   margin-bottom: 10px;
 }
@@ -1611,7 +1612,7 @@ html, body {
 
 .host-table th, .host-table td {
   padding: 9px 10px;
-  text-align: left;
+  text-align: right;
   border-bottom: 1px solid #f1f5f9;
 }
 
@@ -1624,7 +1625,7 @@ html, body {
 
 .dupe-badge {
   display: inline-block;
-  margin-left: 6px;
+  margin-right: 6px;
   background: #fef3c7;
   color: #b45309;
   font-size: 0.7rem;

@@ -8,6 +8,8 @@ from urllib.parse import quote_plus
 
 from catalog_en import EN_SONGS
 from catalog_he import HE_SONGS
+from pitches_en_songs_he import EN_PITCHES_HE
+from pitches_he_songs_he import HE_PITCHES_HE
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
@@ -51,6 +53,9 @@ def build_songs() -> list[dict]:
             energy, danceability, sing_along, drama, nostalgia, humor,
             vocal_difficulty, vocal_style, fmt, moods, pitch
         ) = row
+        pitch_he = EN_PITCHES_HE.get(title)
+        if not pitch_he:
+            raise ValueError(f"Missing Hebrew pitch for EN song: {title}")
         songs.append({
             "id": f"en-{idx:03d}",
             "title": title,
@@ -74,7 +79,7 @@ def build_songs() -> list[dict]:
             "vocal_style": vocal_style,
             "format": fmt,
             "moods": moods,
-            "pitch": pitch,
+            "pitch": pitch_he,
             "youtube_karaoke_url": make_youtube_url(title, artist),
         })
 
@@ -84,6 +89,9 @@ def build_songs() -> list[dict]:
             energy, danceability, sing_along, drama, nostalgia, humor,
             vocal_difficulty, vocal_style, fmt, moods, pitch
         ) = row
+        pitch_he = HE_PITCHES_HE.get(title)
+        if not pitch_he:
+            raise ValueError(f"Missing Hebrew pitch for HE song: {title}")
         songs.append({
             "id": f"he-{idx:03d}",
             "title": title,
@@ -107,7 +115,7 @@ def build_songs() -> list[dict]:
             "vocal_style": vocal_style,
             "format": fmt,
             "moods": moods,
-            "pitch": pitch,
+            "pitch": pitch_he,
             "youtube_karaoke_url": make_youtube_url(title, artist),
         })
 
