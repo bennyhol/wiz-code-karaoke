@@ -387,9 +387,11 @@ html, body {
   transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.lang-option:hover {
-  border-color: #93c5fd;
-  transform: translateY(-2px);
+@media (hover: hover) and (pointer: fine) {
+  .lang-option:hover {
+    border-color: #93c5fd;
+    transform: translateY(-2px);
+  }
 }
 
 .lang-option.active {
@@ -626,14 +628,27 @@ html, body {
   background: #ffffff;
   cursor: pointer;
   font-family: inherit;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
   transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.option-card:hover {
+@media (hover: hover) and (pointer: fine) {
+  .option-card:hover {
+    border-color: var(--wiz-blue);
+    background: #f8fbff;
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-hover);
+  }
+
+  .option-card:hover .option-emoji {
+    transform: scale(1.1) rotate(-4deg);
+  }
+}
+
+.option-card:focus-visible {
   border-color: var(--wiz-blue);
-  background: #f8fbff;
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-hover);
+  box-shadow: 0 0 0 3px rgba(2, 84, 236, 0.18);
 }
 
 .option-card.selected {
@@ -654,10 +669,6 @@ html, body {
   justify-content: center;
   font-size: 1.4rem;
   transition: transform 0.2s;
-}
-
-.option-card:hover .option-emoji {
-  transform: scale(1.1) rotate(-4deg);
 }
 
 .option-body {
@@ -881,10 +892,12 @@ html, body {
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-.song-card:hover {
-  border-color: #93c5fd;
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-hover);
+@media (hover: hover) and (pointer: fine) {
+  .song-card:hover {
+    border-color: #93c5fd;
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-hover);
+  }
 }
 
 .song-card.selected {
@@ -1470,9 +1483,11 @@ html, body {
   transition: border-color 0.15s, background 0.15s;
 }
 
-.browse-row:hover {
-  border-color: #93c5fd;
-  background: #f8fbff;
+@media (hover: hover) and (pointer: fine) {
+  .browse-row:hover {
+    border-color: #93c5fd;
+    background: #f8fbff;
+  }
 }
 
 .browse-row.selected {

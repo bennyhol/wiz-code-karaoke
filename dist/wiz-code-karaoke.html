@@ -395,9 +395,11 @@ html, body {
   transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.lang-option:hover {
-  border-color: #93c5fd;
-  transform: translateY(-2px);
+@media (hover: hover) and (pointer: fine) {
+  .lang-option:hover {
+    border-color: #93c5fd;
+    transform: translateY(-2px);
+  }
 }
 
 .lang-option.active {
@@ -634,14 +636,27 @@ html, body {
   background: #ffffff;
   cursor: pointer;
   font-family: inherit;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
   transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.option-card:hover {
+@media (hover: hover) and (pointer: fine) {
+  .option-card:hover {
+    border-color: var(--wiz-blue);
+    background: #f8fbff;
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-hover);
+  }
+
+  .option-card:hover .option-emoji {
+    transform: scale(1.1) rotate(-4deg);
+  }
+}
+
+.option-card:focus-visible {
   border-color: var(--wiz-blue);
-  background: #f8fbff;
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-hover);
+  box-shadow: 0 0 0 3px rgba(2, 84, 236, 0.18);
 }
 
 .option-card.selected {
@@ -662,10 +677,6 @@ html, body {
   justify-content: center;
   font-size: 1.4rem;
   transition: transform 0.2s;
-}
-
-.option-card:hover .option-emoji {
-  transform: scale(1.1) rotate(-4deg);
 }
 
 .option-body {
@@ -889,10 +900,12 @@ html, body {
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-.song-card:hover {
-  border-color: #93c5fd;
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-hover);
+@media (hover: hover) and (pointer: fine) {
+  .song-card:hover {
+    border-color: #93c5fd;
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-hover);
+  }
 }
 
 .song-card.selected {
@@ -1478,9 +1491,11 @@ html, body {
   transition: border-color 0.15s, background 0.15s;
 }
 
-.browse-row:hover {
-  border-color: #93c5fd;
-  background: #f8fbff;
+@media (hover: hover) and (pointer: fine) {
+  .browse-row:hover {
+    border-color: #93c5fd;
+    background: #f8fbff;
+  }
 }
 
 .browse-row.selected {
@@ -2165,22 +2180,22 @@ html, body {
   const QUESTIONS = [
     {
       id: 'mic_readiness',
-      tag: '01 // מוכנות למיקרופון',
-      title: 'נגמר יום עבודה אש (בשלישי — כי ברור שאנחנו לא עושים דיפלוי בשישי), ירדת לביונדינג ומישהו דחף לך מיקרופון ליד. התגובה?',
+      tag: '01 // רגע האישור',
+      title: 'סוף סוף התקבל אישור הרולינג 🎉 — ירדת לביונדינג לחגוג ומישהו דחף לך מיקרופון ליד. התגובה?',
       hint: 'תבחר/י את התגובה שהכי מדויקת רוחנית.',
       options: [
         {
           id: 'p0_grab',
           emoji: '🎤',
           title: 'חוטף/ת אותו כמו P0',
-          sub: 'נולדתי לזה. תנו לי פזמון שירעיד את לנדמרק.',
+          sub: 'נולדתי לרגע הזה. תנו לי פזמון שירעיד את לנדמרק.',
           weights: { energy: 5, sing_along: 5, drama: 4, styles: ['anthem', 'power_belt'], moods: ['hype', 'epic', 'iconic'] },
         },
         {
           id: 'squad_deploy',
           emoji: '👯',
           title: 'רק אם הצוות עולה איתי',
-          sub: 'אני רץ/ה הכי טוב בקלאסטר — לבד אני לא עולה לבמה.',
+          sub: 'חוגגים בקלאסטר — לבד אני לא עולה לבמה.',
           weights: { energy: 4, sing_along: 5, danceability: 4, formats: ['group', 'duet'], moods: ['party', 'feelgood'] },
         },
         {
@@ -2437,6 +2452,7 @@ html, body {
     playerName: '',
     language: 'both', // 'both' | 'en' | 'he'
     currentQ: 0,
+    isAdvancing: false,
     answers: {},
     rankedSongs: [],
     pageOffset: 0,
@@ -2969,6 +2985,10 @@ html, body {
 
   // ---------------- RENDERING: QUIZ ----------------
   function renderQuestion() {
+    state.isAdvancing = false;
+    if (document.activeElement && typeof document.activeElement.blur === 'function') {
+      document.activeElement.blur();
+    }
     const q = QUESTIONS[state.currentQ];
     const pct = Math.round(((state.currentQ + 1) / QUESTIONS.length) * 100);
 
@@ -3004,15 +3024,19 @@ html, body {
   }
 
   function handleAnswer(q, opt, btnEl) {
+    if (state.isAdvancing) return;
+    state.isAdvancing = true;
     state.answers[q.id] = opt;
     document.querySelectorAll('.option-card').forEach((el) => el.classList.remove('selected'));
     btnEl.classList.add('selected');
+    btnEl.blur();
 
     setTimeout(() => {
       if (state.currentQ < QUESTIONS.length - 1) {
         state.currentQ++;
         renderQuestion();
       } else {
+        state.isAdvancing = false;
         runVibeScan();
       }
     }, 220);

@@ -33,22 +33,22 @@
   const QUESTIONS = [
     {
       id: 'mic_readiness',
-      tag: '01 // מוכנות למיקרופון',
-      title: 'נגמר יום עבודה אש (בשלישי — כי ברור שאנחנו לא עושים דיפלוי בשישי), ירדת לביונדינג ומישהו דחף לך מיקרופון ליד. התגובה?',
+      tag: '01 // רגע האישור',
+      title: 'סוף סוף התקבל אישור הרולינג 🎉 — ירדת לביונדינג לחגוג ומישהו דחף לך מיקרופון ליד. התגובה?',
       hint: 'תבחר/י את התגובה שהכי מדויקת רוחנית.',
       options: [
         {
           id: 'p0_grab',
           emoji: '🎤',
           title: 'חוטף/ת אותו כמו P0',
-          sub: 'נולדתי לזה. תנו לי פזמון שירעיד את לנדמרק.',
+          sub: 'נולדתי לרגע הזה. תנו לי פזמון שירעיד את לנדמרק.',
           weights: { energy: 5, sing_along: 5, drama: 4, styles: ['anthem', 'power_belt'], moods: ['hype', 'epic', 'iconic'] },
         },
         {
           id: 'squad_deploy',
           emoji: '👯',
           title: 'רק אם הצוות עולה איתי',
-          sub: 'אני רץ/ה הכי טוב בקלאסטר — לבד אני לא עולה לבמה.',
+          sub: 'חוגגים בקלאסטר — לבד אני לא עולה לבמה.',
           weights: { energy: 4, sing_along: 5, danceability: 4, formats: ['group', 'duet'], moods: ['party', 'feelgood'] },
         },
         {
@@ -305,6 +305,7 @@
     playerName: '',
     language: 'both', // 'both' | 'en' | 'he'
     currentQ: 0,
+    isAdvancing: false,
     answers: {},
     rankedSongs: [],
     pageOffset: 0,
@@ -837,6 +838,10 @@
 
   // ---------------- RENDERING: QUIZ ----------------
   function renderQuestion() {
+    state.isAdvancing = false;
+    if (document.activeElement && typeof document.activeElement.blur === 'function') {
+      document.activeElement.blur();
+    }
     const q = QUESTIONS[state.currentQ];
     const pct = Math.round(((state.currentQ + 1) / QUESTIONS.length) * 100);
 
@@ -872,15 +877,19 @@
   }
 
   function handleAnswer(q, opt, btnEl) {
+    if (state.isAdvancing) return;
+    state.isAdvancing = true;
     state.answers[q.id] = opt;
     document.querySelectorAll('.option-card').forEach((el) => el.classList.remove('selected'));
     btnEl.classList.add('selected');
+    btnEl.blur();
 
     setTimeout(() => {
       if (state.currentQ < QUESTIONS.length - 1) {
         state.currentQ++;
         renderQuestion();
       } else {
+        state.isAdvancing = false;
         runVibeScan();
       }
     }, 220);
